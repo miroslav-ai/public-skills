@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Read-alone handout, print-first (A4). Copy to talks/<date>-<slug>/handout.html, write the body
+     (replace each sample line and each marked comment), then give it the deck's look and print it:
+       python3 scripts/build_deck.py deck/ --handout handout.html
+       python3 scripts/render.py handout.html --pdf handout.pdf
+     build_deck.py writes the deck's colours and embedded faces between deck:start and deck:end, and
+     the lang and title; run it again after changing talk.json or the brand. Full sentences
+     throughout: nobody is there to explain it (rubric R1–R5). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk title: handout</title>
+<style>
+:root { --todo: #b0007a; --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+/* deck:start: stand-in values until build_deck.py --handout writes the deck's own */
+:root {
+  --ground: #ffffff; --ground-2: #eceff3; --ink: #0d1623; --ink-2: #485363; --grey: #858a91; --field: #1f4f8c;
+  --font-head: "Schibsted Grotesk", Arial, sans-serif; --font-body: "Schibsted Grotesk", Arial, sans-serif;
+}
+/* deck:end */
+
+/* Page: A4 with numbers in the margin (Chromium 131+ prints @page margin boxes). */
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm;
+  @bottom-left { content: "Talk title · Speaker name"; /* FILL */ font: 8pt var(--font-body); color: #555; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt var(--font-body); color: #555; }
+}
+@page :first { @bottom-left { content: none; } }
+
+html { background: #e9e9ec; }
+body { margin: 0; font: 10.5pt/1.45 var(--font-body); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+main { box-sizing: border-box; width: 210mm; max-width: 100%; margin: 24px auto; padding: 18mm; background: #fff; }
+@media print { html { background: none; } main { width: auto; margin: 0; padding: 0; } }
+@media (max-width: 600px) { main { padding: 16px; margin: 0; } }
+
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0; break-after: avoid; }
+h1 { font-size: 26pt; line-height: 1.1; margin-bottom: 3mm; text-wrap: balance; }
+h2 { font-size: 14pt; margin: 9mm 0 2.5mm; text-wrap: balance; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; }
+p, ul, ol { margin: 0 0 2.5mm; }
+ul, ol { padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+a { color: var(--ink); }   /* underlined in ink: a light field colour fails contrast on white */
+strong { font-weight: 700; }
+
+.byline { color: var(--ink-2); margin-bottom: 6mm; }
+.answer { font-size: 13pt; line-height: 1.4; font-weight: 600; margin: 0 0 6mm; break-inside: avoid; }
+.muted { color: var(--ink-2); }
+
+figure { margin: 4mm 0 5mm; break-inside: avoid; }
+figure img, figure svg { display: block; max-width: 100%; height: auto; border: 0.5pt solid var(--grey); }
+figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 1.5mm; }
+.source { font-size: 8.5pt; color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0 5mm; font-size: 9.5pt; break-inside: avoid; }
+th, td { text-align: left; padding: 1.5mm 2mm; border-bottom: 0.5pt solid var(--grey); vertical-align: top; }
+th { border-bottom: 1pt solid var(--ink); }
+td.num, th.num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.placeholder { text-decoration: underline dotted var(--todo); text-decoration-thickness: 1.5pt; text-underline-offset: .2em; }
+
+.sources { font-size: 9pt; padding-left: 6mm; }
+.sources li { margin-bottom: 1.5mm; overflow-wrap: anywhere; }
+.contact { display: flex; gap: 6mm; align-items: center; margin-top: 10mm; break-inside: avoid; }
+.contact img { width: 28mm; height: 28mm; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Talk title</h1><!-- FILL -->
+    <p class="byline">Speaker name, role, organisation · Event name, date</p><!-- FILL -->
+    <!-- FILL: the answer up front: the big idea and what the reader should do, in 2–3 sentences. -->
+    <p class="answer">The one claim of the talk, stated as a full sentence, and the action it asks for.</p>
+  </header>
+
+  <!-- FILL: one <section> per storyline section. The headings alone should tell the argument. -->
+  <section>
+    <h2>First section heading as a full-sentence claim</h2>
+    <p>Body text in full sentences. Keep every number with its source, and mark anything still
+      missing as <span class="placeholder">[DATA: …]</span>.</p>
+    <!-- Figures: a slide render (renders/NN-sXX.png) or the chart's SVG copied from slides.html.
+         The alt text states the point, as on the slide. -->
+    <figure>
+      <img src="renders/04-s04.png" alt="FILL: what the figure shows and why it matters">
+      <figcaption>Figure 1. FILL: the finding in one sentence. <span class="source">Source: FILL [1]</span></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Second section heading</h2>
+    <p>FILL</p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <!-- FILL: every source cited on the slides and above, numbered in order of first use. -->
+    <ol class="sources">
+      <li>Author, Title, Publisher, Year. https://…</li>
+    </ol>
+  </section>
+
+  <!-- FILL (optional): contact and the QR code image from the deck, or delete this block. -->
+  <footer class="contact">
+    <p>Speaker name · email@example.org · https://…</p>
+  </footer>
+</main>
+</body>
+</html>

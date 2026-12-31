@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="presentation-studio build_deck.py">
+<title>{{TITLE}}</title>
+<style>
+/* reveal.js 6 reset and core (MIT, see vendor/NOTICE.md) */
+{{VENDOR_CSS}}
+</style>
+<style>
+/* ---- Deck base: the 12 × 6 grid (144 px module, 120 px margins) and the archetype placements,
+   keyed on data-kind (or data-layout on backup slides). Directions set faces, type scale and palette. ---- */
+:root {
+  --margin: 120px;
+  --ground: #ffffff; --ground-2: #eff1f3; --ink: #15191e; --ink-2: #4c5560; --grey: #868c93;
+  --field: #15191e; --field-ink: #ffffff; --hi: #2863ab; --hi-mid: #6f8fbf; --hi-tint: #dde6f3;
+  --todo: #b0007a;   /* reserved for to-do marks: no palette may use it */
+  --w-adj: 0; --lh-adj: 0;   /* dark room: lighter weights, looser leading (set by build_deck.py) */
+  /* v1 names, for brand CSS written for the old themes (build_deck.py maps them to the roles above) */
+  --bg: var(--ground); --bg-alt: var(--ground-2); --text: var(--ink); --text-muted: var(--ink-2);
+  --surface: var(--grey); --accent: var(--field); --accent-text: var(--field-ink);
+}
+html, body, .reveal { background: var(--ground); }
+.reveal { font-family: var(--font-body); font-size: var(--t-body); font-weight: calc(var(--w-body) + var(--w-adj));
+  line-height: calc(var(--lh-body) + var(--lh-adj)); color: var(--ink); font-kerning: normal; }
+.reveal .slides { text-align: left; }
+/* One section = the canvas. reveal shows the current slide with display:grid (config.display).
+   Descendant selector: in print layout reveal moves each section into a .pdf-page div. */
+.reveal .slides section {
+  height: 100%; box-sizing: border-box; overflow: hidden; padding: var(--margin);
+  grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(120px, auto);
+  grid-auto-rows: auto; align-content: start; gap: 24px 48px;
+  background: var(--ground); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* shortcut: a 4:3 canvas keeps 12 narrower columns instead of 9 module columns; fine for occasional 4:3 decks */
+:where(.reveal .slides section) > * { grid-column: 1 / -1; min-width: 0; margin: 0; }   /* default; any rule overrides */
+.reveal .slides section > aside.notes { display: none; }
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: var(--font-head); color: inherit; margin: 0; text-wrap: balance; hyphens: manual; text-transform: none;
+  font-weight: calc(var(--w-head) + var(--w-adj)); line-height: calc(var(--lh-head) + var(--lh-adj));
+  letter-spacing: var(--ls-head, 0); font-stretch: var(--wd-head, 100%);
+}
+.reveal h1 { font-size: var(--t-display); font-weight: calc(var(--w-display) + var(--w-adj));
+  line-height: calc(var(--lh-display) + var(--lh-adj)); letter-spacing: var(--ls-display, 0); font-stretch: var(--wd-display, 100%); }
+.reveal h2 { font-size: var(--t-head); max-width: 18em; }
+.reveal h3 { font-size: var(--t-lead); }
+.reveal p, .reveal li, .reveal dd, .reveal blockquote { font-size: var(--t-body); text-wrap: pretty; margin: 0; }
+.reveal ul, .reveal ol { margin: 0; padding: 0; list-style: none; }
+.reveal strong, .reveal b { font-weight: calc(var(--w-body) + 300 + var(--w-adj)); }
+.reveal em, .reveal i { font-style: italic; }   /* titles of works, case names; never for emphasis */
+.reveal code, .reveal kbd, .reveal pre { font-family: var(--font-mono); }
+.reveal pre { font-size: var(--t-label); line-height: 1.25; white-space: pre-wrap; margin: 0; }
+.reveal img, .reveal video { display: block; max-width: 100%; max-height: 100%; min-height: 0; }
+.reveal figure { margin: 0; min-height: 0; }
+.reveal td, .reveal .timer { font-variant-numeric: lining-nums tabular-nums; }   /* columns that are compared */
+.reveal td .sep { font-variant-numeric: lining-nums proportional-nums; }
+.reveal .number, .reveal .ref, .reveal .chart text { font-variant-numeric: lining-nums proportional-nums; }
+
+/* Text roles */
+.reveal .caption, .reveal .attribution, .reveal .byline, .reveal cite, .reveal figcaption {
+  font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj)); line-height: 1.2; font-style: normal; color: var(--ink-2); }
+.reveal .lead, .reveal .ask { font-size: var(--t-lead); line-height: 1.2; }
+.reveal .muted { color: var(--ink-2); }
+/* A title only screen readers and PDF bookmarks see: quote and image slides still need one (A4). */
+.reveal .vh { position: absolute !important; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+/* Sources sit in the bottom margin, left on the module line (P16: repeated in the handout). */
+.reveal section > .source { position: absolute; grid-area: auto; left: var(--margin); right: var(--margin); bottom: 56px;
+  font-size: var(--t-source); line-height: 1.3; color: var(--ink-2); font-weight: var(--w-body); }
+
+/* Field ground: title, seams and close by default; class="field" on a peak statement. */
+.reveal section:is([data-kind="title"], [data-kind="section"], [data-kind="close"], .field):not(.ground) {
+  background: var(--field); color: var(--field-ink); --ink: var(--field-ink); --ink-2: var(--field-ink); }
+
+/* ---- Archetypes ---- */
+/* Title and close: bookends. Title block bottom on R5's end (y 816), speaker line in R6. */
+.reveal section[data-kind="title"] { grid-template-rows: 1fr auto 120px; align-content: stretch; }
+.reveal section[data-kind="title"] > h1 { grid-row: 2; grid-column: 1 / 12; align-self: end; }
+.reveal section[data-kind="title"] > :is(p, .byline) { grid-row: 3; align-self: end; font-size: var(--t-label);
+  font-weight: calc(var(--w-label) + var(--w-adj)); color: inherit; }
+.reveal section > img.logo { position: absolute; grid-area: auto; top: var(--margin); left: var(--margin); height: auto; max-height: 72px; max-width: 264px; }
+/* The Q&A slide (data-kind="qa", up while questions run) takes the close's placement on the ground. */
+.reveal section:is([data-kind="close"], [data-kind="qa"]) { grid-template-rows: 1fr 264px; align-content: stretch; }
+.reveal section:is([data-kind="close"], [data-kind="qa"]) > :is(h1, h2) { grid-row: 1; grid-column: 1 / 10; align-self: end; font-size: var(--t-state);
+  font-weight: calc(var(--w-display) + var(--w-adj)); line-height: calc(var(--lh-display) + var(--lh-adj)); font-stretch: var(--wd-display, 100%); letter-spacing: var(--ls-display, 0); }
+.reveal section[data-kind="close"]:has(> img.logo) > :is(h1, h2) { margin-top: 144px; }   /* keep R1 for the logo */
+.reveal section:is([data-kind="close"], [data-kind="qa"]) > :is(p, .ask) { grid-row: 2; grid-column: 1 / 9; align-self: start; font-size: var(--t-lead); color: inherit; }
+.reveal section:is([data-kind="close"], [data-kind="qa"], [data-kind="qr"]) > .qr { position: absolute; grid-area: auto; left: 1416px; bottom: var(--margin); width: 384px; }
+
+/* Statement: one sentence, centre slightly above the middle (y ≈ 500); attribution under it. */
+.reveal section[data-kind="statement"] { grid-template-rows: .82fr auto 1fr; align-content: stretch; }
+.reveal section[data-kind="statement"] > :is(h1, h2) { grid-row: 2; grid-column: 1 / 11; max-width: none; font-size: var(--t-state);
+  font-weight: calc(var(--w-display) + var(--w-adj)); line-height: calc(var(--lh-display) + var(--lh-adj)); font-stretch: var(--wd-display, 100%); letter-spacing: var(--ls-display, 0); }
+.reveal section[data-kind="statement"] > :is(p, .attribution) { grid-row: 3; grid-column: 1 / 11; align-self: start; font-size: var(--t-label); color: var(--ink-2); }
+
+/* Section seam: field ground, claim bottom on R5's end; optional "2 / 4" marker in R1. */
+.reveal section[data-kind="section"] { grid-template-rows: 120px 1fr auto 120px; align-content: stretch; }
+.reveal section[data-kind="section"] > :is(h1, h2) { grid-row: 3; grid-column: 1 / 11; max-width: none; font-size: var(--t-state);
+  font-weight: calc(var(--w-display) + var(--w-adj)); line-height: calc(var(--lh-display) + var(--lh-adj)); font-stretch: var(--wd-display, 100%); letter-spacing: var(--ls-display, 0); }
+.reveal section[data-kind="section"] > .marker { grid-row: 1; align-self: start; font-size: var(--t-body); font-weight: calc(var(--w-head) + var(--w-adj)); color: inherit; }
+
+/* Number in context: number C1–C7 to y 672, comparison C8–C12 × R1–R4, claim C1–C10 × R5–R6. */
+.reveal section[data-kind="number"] { grid-template-rows: 1fr 264px; align-content: stretch; }
+.reveal section[data-kind="number"] > .number { grid-row: 1; grid-column: 1 / 8; align-self: end; font-family: var(--font-head);
+  font-size: var(--t-number); font-weight: calc(var(--w-number) + var(--w-adj)); line-height: .8; letter-spacing: var(--ls-number, -.02em);
+  font-stretch: var(--wd-number, 100%); color: var(--ink); white-space: nowrap; }
+.reveal section[data-kind="number"] > .compare { grid-row: 1; grid-column: 8 / -1; align-self: stretch; justify-content: flex-end; min-height: 0; }
+.reveal section[data-kind="number"] > :is(h2, .claim) { grid-row: 2; grid-column: 1 / 11; align-self: start; font-size: min(var(--t-head), 88px); }
+/* talk.js shrinks the number until it fits its seven columns on one line; quotes keep their size unless a direction sets bounds */
+.reveal section[data-kind="number"] > .number { --fit-max: none; --fit-min: 240; --fit-lines: 1; --fit-widths: none; }
+.reveal .compare { display: flex; flex-direction: column; gap: 16px; font-size: var(--t-label); color: var(--ink-2); }
+.reveal .compare .ref { font-family: var(--font-head); font-size: calc(var(--t-number) / 2); line-height: .85; color: var(--grey); white-space: nowrap;
+  font-weight: calc(var(--w-number) + var(--w-adj)); font-stretch: var(--wd-number, 100%); --fit-max: none; --fit-min: 120; --fit-lines: 1; --fit-widths: none; }
+.reveal .compare .ref.hi, .reveal .compare .hi { color: var(--hi); }
+.reveal .units svg { display: block; width: 100%; height: auto; max-height: 552px; }
+/* In the comparison the grid shrinks to the height the reference value and caption leave in R1–R4. */
+.reveal .compare > .units { min-height: 0; } .reveal .compare > .units svg { max-height: 100%; }
+.reveal .units .on { fill: var(--hi); } .reveal .units .off { fill: var(--ground-2); stroke: var(--grey); stroke-width: 2; }
+
+/* Big chart and diagram: headline in R1 (a second line pushes the plot down), plot C1–C12 × R2–R6. */
+.reveal section:is([data-kind="chart"], [data-kind="diagram"], [data-layout="chart"], [data-layout="diagram"]) { grid-template-rows: minmax(120px, auto) minmax(0, 1fr); align-content: stretch; }
+.reveal section:is([data-kind="chart"], [data-kind="diagram"], [data-layout="chart"], [data-layout="diagram"]) > :is(svg, figure, img) { grid-row: 2; width: 100%; height: 100%; }
+.reveal section:is([data-kind="chart"], [data-kind="diagram"], [data-layout="chart"], [data-layout="diagram"]) > h2 { max-width: none; grid-column: 1 / 12; font-size: min(var(--t-head), 88px);
+  --fit-max: none; --fit-min: 72; --fit-lines: 1; --fit-widths: none; }   /* one line at 88 px, else two at 72 */
+/* Portrait figure: C1–C8 × R1–R6, claim C9–C12 bottom-aligned. */
+.reveal section[data-kind="diagram"].portrait { grid-template-rows: 1fr; }
+.reveal section[data-kind="diagram"].portrait > :is(svg, figure, img) { grid-row: 1; grid-column: 1 / 9; }
+.reveal section[data-kind="diagram"].portrait > h2 { grid-row: 1; grid-column: 9 / -1; align-self: end; }
+
+/* Full-bleed image: the photo covers the canvas; text 5 columns wide in its calm third, no scrim.
+   data-calm="bottom-left" (default), "top-left", "bottom-right", "top-right". talk.js picks ink or white. */
+.reveal section:is([data-kind="image"], .full-bleed) { grid-template-rows: 1fr; align-content: stretch; }
+.reveal section:is([data-kind="image"], .full-bleed) > :is(img, video, figure.placeholder, figure.hotspots) { position: absolute; grid-area: auto; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.reveal section:is([data-kind="image"], .full-bleed) > :is(h1, h2, p, .scrim) { grid-row: 1; grid-column: 1 / 6; align-self: end; position: relative;
+  font-size: var(--t-image, 112px); line-height: calc(var(--lh-head) + var(--lh-adj)); color: var(--photo-ink, var(--ink)); }
+.reveal section:is([data-kind="image"], .full-bleed) > :is(h1, h2, p, .scrim) * { color: inherit; font-size: inherit; }
+.reveal section:is([data-kind="image"], .full-bleed)[data-calm$="right"] > :is(h1, h2, p, .scrim) { grid-column: 8 / -1; }
+.reveal section:is([data-kind="image"], .full-bleed)[data-calm^="top"] > :is(h1, h2, p, .scrim) { align-self: start; }
+.reveal section.photo-dark { --photo-ink: #ffffff; }
+
+/* Split 5/7: claim C1–C5 bottom-aligned to R6; evidence from x 840 to the right edge.
+   Photos, placeholders and exhibits bleed top, right and bottom; charts and tables stay in the live area. */
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) { align-content: end; }
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) > :not(.evidence, .source, img, figure, svg, table, .exhibit, .calc, aside) { grid-column: 1 / 6; }
+/* A direction whose face can set a claim in 3 lines of the 5 columns lowers --fit-min (Placard, Counsel); the rest keep their size. */
+.reveal section:is([data-kind="split"], [data-layout="split"]) > h2 { font-size: var(--t-split, var(--t-head));
+  --fit-max: none; --fit-min: var(--t-split, var(--t-head)); --fit-lines: 3; --fit-widths: none; }
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) > :is(.evidence, img, figure, svg, table, .exhibit, .calc) { position: absolute; grid-area: auto; left: 840px; right: 0; top: 0; bottom: 0; width: auto; height: auto; max-width: none; max-height: none; }
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) > img { width: 1080px; height: 100%; object-fit: cover; }
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) > :is(svg, table, .chart) { left: 984px; right: var(--margin); top: var(--margin); bottom: var(--margin); }
+/* 50/50 (class="pair"): two equal things on one scale, C1–C6 and C7–C12 under the headline. */
+.reveal section.pair { grid-template-rows: minmax(120px, auto) minmax(0, 1fr); align-content: stretch; }
+.reveal section.pair > :not(h2, .source, aside) { grid-row: 2; grid-column: span 6; height: 100%; }
+
+/* Exhibit (Counsel's signature, any direction): exact wording on a sheet; operative words in weight 800. */
+.reveal .exhibit { background: var(--ground-2); color: var(--ink); padding: 120px 120px 120px 96px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.reveal .exhibit blockquote { margin: 0; font-size: var(--t-exhibit, 56px); line-height: 1.3; font-weight: calc(var(--w-body) + var(--w-adj)); }
+.reveal .exhibit strong { font-weight: 800; }
+.reveal .exhibit figcaption { color: var(--ink-2); }
+
+/* Quote: C1–C10, centred slightly above the middle like a statement; the opening mark hangs in the margin;
+   attribution one line below. Short quotes reach the statement floor (128 px) so the quote dominates. */
+.reveal section:is([data-kind="quote"], [data-layout="quote"]) { grid-template-rows: .82fr auto 1fr; align-content: stretch; }
+.reveal section:is([data-kind="quote"], [data-layout="quote"]) > blockquote { grid-row: 2; grid-column: 1 / 11; }
+.reveal blockquote.quote { margin: 0; display: flex; flex-direction: column; gap: 40px; }
+.reveal blockquote.quote p { font-family: var(--font-quote, var(--font-head)); font-size: var(--t-quote, 104px);
+  font-weight: calc(var(--w-quote, var(--w-head)) + var(--w-adj)); line-height: calc(var(--lh-quote, 1.12) + var(--lh-adj)); text-indent: var(--hang, -.42em); text-wrap: pretty; }
+.reveal blockquote.quote cite { font-size: var(--t-label); }
+.reveal section > blockquote.quote > p { --fit-max: 144; --fit-min: 88; --fit-lines: 4; --fit-widths: none; }   /* ≤ 15 words reach 128 px or more */
+
+/* Poll: question C1–C8 × R1–R3, options C1–C8 × R4–R6, join QR and code C9–C12 × R1–R4, notice in R6. */
+.reveal section[data-kind="poll"] { grid-template-rows: 408px 1fr; align-content: stretch; }
+.reveal section[data-kind="poll"] > h2 { --fit-height: 408; grid-row: 1; grid-column: 1 / 9; align-self: start; max-width: none; font-size: var(--t-question, 136px);
+  font-weight: calc(var(--w-display) + var(--w-adj)); line-height: calc(var(--lh-display) + .04 + var(--lh-adj)); font-stretch: var(--wd-display, 100%); letter-spacing: var(--ls-display, 0); }
+.reveal section[data-kind="poll"] .poll { display: contents; }
+.reveal section[data-kind="poll"] .poll-main { grid-row: 2; grid-column: 1 / 9; align-self: start; }
+.reveal section[data-kind="poll"] .poll-hands:not(.quiz) .poll-main { grid-column: 1 / 11; }
+.reveal .poll-options { display: flex; flex-direction: column; gap: 24px; counter-reset: opt; }
+.reveal .poll-options li { counter-increment: opt; font-size: var(--t-option, 60px); line-height: 1.15; display: grid; grid-template-columns: 1.3em auto 1fr; align-items: baseline; }
+.reveal .poll-options li::before { content: counter(opt, upper-alpha); font-weight: calc(var(--w-body) + 200 + var(--w-adj)); }
+.reveal .poll-bar { grid-column: 2 / -1; height: 16px; margin-top: 8px; width: calc(var(--v, 0) * 100%); background: var(--hi); }
+.reveal .poll-count { margin-left: .5em; font-weight: calc(var(--w-body) + 200 + var(--w-adj)); }
+.reveal .poll-status { font-size: var(--t-label); color: var(--ink-2); margin-top: 24px; }
+.reveal .poll-join { position: absolute; left: 1272px; top: var(--margin); width: 528px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; --qr-size: 320px; }
+.reveal .poll-code { font-size: var(--t-label); color: var(--ink-2); }
+.reveal .poll-code strong { display: block; font-family: var(--font-head); font-size: 64px; line-height: 1.2; color: var(--ink); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.reveal section[data-kind="poll"] .poll-notice { position: absolute; left: 1272px; right: var(--margin); top: 840px; font-size: 36px; line-height: 1.25; color: var(--ink-2); }
+
+/* Exercise: steps C1–C7, timer C8–C12 × R2–R4, materials at 40 px in R6 under the timer. */
+.reveal section[data-kind="exercise"] { grid-template-rows: auto minmax(0, 1fr); }
+.reveal section[data-kind="exercise"] > :not(.timer, .materials, aside, .source) { grid-column: 1 / 8; }
+.reveal section[data-kind="exercise"] > h2 { max-width: none; }
+.reveal section[data-kind="exercise"] > :is(ol, ul) li { font-size: var(--t-step, var(--t-lead)); }
+.reveal section[data-kind="exercise"] > .timer { position: absolute; grid-area: auto; left: 1128px; top: 264px; width: 672px; white-space: nowrap;
+  --fit-max: none; --fit-min: 200; --fit-lines: 1; --fit-widths: none; }
+.reveal section[data-kind="exercise"] > .materials { position: absolute; grid-area: auto; left: 1128px; right: var(--margin); top: 840px; font-size: var(--t-label); color: var(--ink-2); }
+.reveal .timer { font-family: var(--font-timer, var(--font-head)); font-size: var(--t-timer, 320px); line-height: 1; font-weight: calc(var(--w-number) + var(--w-adj)); letter-spacing: -.02em; }
+.reveal .timer.done { color: var(--hi); }
+
+/* List: genuine discrete facts, ≤ 4 items, 64 px, C1–C9, 48 px apart; numerals in ink, weight +200. The headline
+   holds the top, the list sits on the bottom of R6, so a short list frames the canvas instead of hugging the headline. */
+.reveal section:is([data-kind="list"], [data-layout="list"]) { grid-template-rows: minmax(120px, auto) minmax(0, 1fr); align-content: stretch; }
+.reveal section:is([data-kind="list"], [data-layout="list"]) > :is(ul, ol) { grid-row: 2; grid-column: 1 / 10; align-self: end; }
+.reveal :is(ul, ol).items, .reveal section:is([data-kind="list"], [data-layout="list"]) > :is(ul, ol) { display: flex; flex-direction: column; gap: 48px; }
+.reveal section:is([data-kind="list"], [data-layout="list"]) > :is(ul, ol) > li { font-size: var(--t-lead); line-height: 1.18; }
+.reveal ol.steps, .reveal section:is([data-kind="list"], [data-kind="exercise"], [data-layout="list"]) > ol { counter-reset: step; display: flex; flex-direction: column; gap: 40px; }
+.reveal ol.steps > li, .reveal section:is([data-kind="list"], [data-kind="exercise"], [data-layout="list"]) > ol > li { counter-increment: step; display: grid; grid-template-columns: 1.4em 1fr; align-items: baseline; }
+.reveal ol.steps > li::before, .reveal section:is([data-kind="list"], [data-kind="exercise"], [data-layout="list"]) > ol > li::before {
+  content: counter(step); font-weight: calc(var(--w-body) + 200 + var(--w-adj)); font-variant-numeric: lining-nums tabular-nums; }
+
+/* Table (lookup): figures right-aligned, header +150 weight, a 3 px ink rule under it, 1.5 px grey rules, no fills.
+   Headline up to 88 px on two lines, down to 72 when the table needs the room; a backup slide holding a table
+   takes this placement without data-layout. */
+.reveal section:is([data-kind="table"], [data-layout="table"], [data-kind="backup"]:not([data-layout]):has(> table)) > h2 {
+  font-size: min(var(--t-head), 88px); --fit-max: none; --fit-min: 72; --fit-lines: 2; --fit-widths: none; }
+.reveal table { border-collapse: collapse; width: 100%; align-self: start; }
+.reveal td, .reveal th { font-size: var(--t-table, 48px); line-height: 1.2; padding: 20px 32px 20px 0; text-align: left; vertical-align: baseline; border-bottom: 1.5px solid var(--grey); }
+.reveal th { font-weight: calc(var(--w-body) + 150 + var(--w-adj)); border-bottom: 3px solid var(--ink); }
+.reveal td.num, .reveal th.num { text-align: right; padding-left: 32px; }   /* talk.js marks numeric cells */
+.reveal :is(td, th):last-child { padding-right: 0; }   /* every other cell keeps 32 px before the next column */
+.reveal tr:last-child td { border-bottom: 0; }
+
+/* Charts and diagrams: inline SVG, viewBox in canvas px (1 unit = 1 px). */
+.reveal svg.chart, .reveal svg.diagram { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.reveal :is(.chart, .diagram) text { fill: var(--ink); font-family: var(--font-body); font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj)); }
+.reveal :is(.chart, .diagram) text.tick { font-size: 40px; fill: var(--ink-2); font-weight: calc(var(--w-body) + var(--w-adj)); }
+.reveal :is(.chart, .diagram) text.note { font-weight: calc(var(--w-label) + 100 + var(--w-adj)); }
+.reveal :is(.chart, .diagram) text.big { font-family: var(--font-head); font-size: var(--t-lead); font-weight: calc(var(--w-head) + var(--w-adj)); }
+.reveal :is(.chart, .diagram) text.hi { fill: var(--hi); }
+.reveal :is(.chart, .diagram) text.muted { fill: var(--ink-2); }
+.reveal .chart .axis { stroke: var(--ink); stroke-width: 4; fill: none; }
+.reveal .chart .grid { stroke: var(--grey); stroke-width: 2; fill: none; opacity: .45; }
+.reveal :is(.chart, .diagram) .leader { stroke: var(--ink); stroke-width: 3; fill: none; }
+.reveal .chart .s1, .reveal .chart .highlight { fill: var(--chart-1); } .reveal .chart .s2, .reveal .chart .context { fill: var(--chart-2); }
+.reveal .chart .s3 { fill: var(--chart-3); } .reveal .chart .s4 { fill: var(--chart-4); } .reveal .chart .s5 { fill: var(--chart-5); } .reveal .chart .s6 { fill: var(--chart-6); }
+.reveal .chart :is(.l1, .l2, .l3, .l4, .l5, .l6) { fill: none; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.reveal .chart .l1 { stroke: var(--chart-1); } .reveal .chart .l2 { stroke: var(--chart-2); } .reveal .chart .l3 { stroke: var(--chart-3); }
+.reveal .chart .l4 { stroke: var(--chart-4); } .reveal .chart .l5 { stroke: var(--chart-5); } .reveal .chart .l6 { stroke: var(--chart-6); }
+.reveal .chart .dot-hi { fill: var(--hi); } .reveal .chart .dot { fill: var(--grey); } .reveal .chart .dot-ink { fill: var(--ink); }
+.reveal .diagram :is(.line, .line-2, .ghost, .hi-line, .dash) { fill: none; stroke-linecap: square; stroke-linejoin: miter; }
+.reveal .diagram .line { stroke: var(--ink); stroke-width: 6; }
+.reveal .diagram .line-2 { stroke: var(--ink); stroke-width: 3; }
+.reveal .diagram .ghost { stroke: var(--grey); stroke-width: 6; }
+.reveal .diagram .hi-line { stroke: var(--hi); stroke-width: 6; }
+.reveal .diagram .dash { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 14 12; }
+.reveal .diagram .fill-hi { fill: var(--hi); } .reveal .diagram .fill-mid { fill: var(--hi-mid); }
+.reveal .diagram .fill-tint { fill: var(--hi-tint); } .reveal .diagram .fill-ground { fill: var(--ground); } .reveal .diagram .fill-ink { fill: var(--ink); }
+.reveal .diagram .box { fill: none; stroke: var(--ink); stroke-width: 6; }
+.reveal .diagram .hi-box { fill: var(--hi-tint); stroke: var(--hi); stroke-width: 6; }
+
+/* QR */
+.reveal .qr { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.reveal .qr svg { width: var(--qr-size, 360px); height: auto; display: block; }
+.reveal .qr svg path, .reveal .qr svg rect[fill="black"], .reveal .qr svg rect[fill="#000000"] { fill: var(--ink); }
+.reveal section:is([data-kind="title"], [data-kind="close"], [data-kind="section"], .field) .qr svg { background: #fff; outline: 24px solid #fff; }
+.reveal section:is([data-kind="title"], [data-kind="close"], [data-kind="section"], .field) .qr svg path { fill: #000; }
+.reveal .qr-url { font-size: 36px; line-height: 1.2; overflow-wrap: anywhere; color: inherit; max-width: 100%; margin-top: 24px; }
+
+/* Missing material looks planned: the final slot at the final size, a calm hatch, what · from whom · by when. */
+.reveal .placeholder, .reveal .qr-pending {
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 12%, transparent) 0 2px, transparent 2px 22px), var(--ground-2);
+  color: var(--ink-2); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; box-sizing: border-box;
+  padding: 40px 48px; font-family: var(--font-body); font-size: 36px; line-height: 1.25; font-weight: calc(var(--w-body) + var(--w-adj)); min-height: 240px; }
+.reveal .placeholder .ph-need { color: var(--ink); font-weight: calc(var(--w-label) + 100 + var(--w-adj)); }
+.reveal .qr-pending { width: var(--qr-size, 360px); aspect-ratio: 1; min-height: 0; justify-content: center; text-align: center; }
+.reveal mark.placeholder-text { background: none; color: inherit; text-decoration: underline dotted var(--todo); text-decoration-thickness: 3px; text-underline-offset: .18em; }
+
+/* Added by talk.js: AI label, page numbers and print footer, check overlay */
+.reveal .gen-label { display: block; font-size: 24px; color: var(--ink-2); }
+.reveal .gen-figure { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.reveal section:is([data-kind="image"], .full-bleed) > .gen-label { position: absolute; grid-area: auto; top: 40px; right: 40px; background: rgba(0, 0, 0, .74); color: #fff; padding: 4px 12px; }
+.reveal .talk-footer { position: absolute; grid-area: auto; left: var(--margin); right: var(--margin); bottom: 20px; display: flex; justify-content: space-between; gap: 1em;
+  font-family: var(--font-body); font-size: 24px; color: var(--ink-2); pointer-events: none; }
+.reveal .talk-footer.big { font-size: 36px; }
+.reveal .playback, .reveal .progress { display: none !important; }   /* no autoslide ring, no progress bar */
+.talk-flag { outline: 6px dashed #c4007a !important; outline-offset: 3px; }
+.talk-box { position: absolute; grid-area: auto; pointer-events: none; border: 4px dotted #c4007a; z-index: 50; }
+#talk-check-panel { position: fixed; z-index: 1000; top: 12px; right: 12px; width: min(420px, calc(100vw - 24px)); max-height: 80vh; overflow: auto; box-sizing: border-box; padding: 10px 14px; background: #fff; color: #111; border: 2px solid #c4007a; border-radius: 6px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#talk-check-panel h2 { font: 700 15px/1.3 system-ui, sans-serif; margin: 0 0 6px; }
+#talk-check-panel ul { margin: 0; padding-left: 18px; }
+#talk-check-results { display: none; }
+
+/* ---- Motion (talk.json "motion", data-motion per slide; deck-format.md § Motion). talk.js adds .arrive to the slide
+   being shown only at visual and lively, and never in print, ?check, ?still, the speaker view or under reduced motion,
+   so every element's own style is its end state and each animation starts from a state that ends on it. Ease-out,
+   no overshoot; headline first, then the evidence; the arrival settles within 1 s. ---- */
+:root { --ps-ease: cubic-bezier(.2, .7, .2, 1); }
+/* Keyframes move by the individual translate and scale properties, so an SVG transform attribute is never touched. */
+@keyframes ps-rise { from { opacity: 0; translate: 0 32px; } }
+@keyframes ps-enter { from { opacity: 0; translate: 48px 0; } }
+@keyframes ps-fade { from { opacity: 0; } }
+@keyframes ps-pop { from { opacity: 0; scale: .4; } }
+@keyframes ps-grow-y { from { scale: 1 0; } }
+@keyframes ps-grow-x { from { scale: 0 1; } }
+@keyframes ps-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }   /* pathLength="1" set by talk.js */
+@keyframes ps-draw-step { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }   /* a second name restarts it on a build */
+.reveal svg.chart rect:is(.highlight, .context, .s1, .s2, .s3, .s4, .s5, .s6) { transform-box: fill-box; transform-origin: 50% 100%; }   /* bars grow from the baseline */
+.reveal svg.chart[data-grow="x"] rect:is(.highlight, .context, .s1, .s2, .s3, .s4, .s5, .s6) { transform-origin: 0 50%; }
+.reveal :is(svg.chart :is(.dot, .dot-ink, .dot-hi), svg.diagram :is(.hi-box, .fill-hi), .units rect) { transform-box: fill-box; transform-origin: center; }
+.reveal .number { transform-origin: 0 100%; }
+.reveal svg [data-id] { transform-box: fill-box; }   /* auto-animate moves and scales a part from its own top-left corner */
+.reveal .slides section.arrive > :is(h1, h2), .reveal .slides section.arrive > blockquote.quote { animation: ps-rise 500ms var(--ps-ease) backwards; }
+.reveal .slides section.arrive > :not(h1, h2, blockquote.quote, aside, ul, ol, table, svg, .compare, .units, .poll, .source, .talk-footer, .talk-controls, .gen-label) { animation: ps-rise 500ms var(--ps-ease) 200ms backwards; }
+.reveal .slides section.arrive:is([data-kind="split"], [data-layout="split"]):not(.pair) > :is(.evidence, img, figure, table, .exhibit, .calc) { animation-name: ps-enter; }
+.reveal .slides section.arrive:is([data-kind="image"], .full-bleed) > :is(img, video, figure) { animation: none; }
+.reveal .slides section.arrive:is([data-kind="image"], .full-bleed) > :is(h1, h2) { animation-delay: 300ms; }
+.reveal .slides section.arrive > :is(ul, ol) > li, .reveal .slides section.arrive .poll-options > li { animation: ps-rise 450ms var(--ps-ease) calc(200ms + min(var(--i, 0), 6) * 100ms) backwards; }
+.reveal .slides section.arrive > table tr { animation: ps-fade 400ms var(--ps-ease) calc(200ms + min(var(--i, 0), 8) * 60ms) backwards; }
+.reveal .slides section.arrive .compare > :not(.units) { animation: ps-rise 450ms var(--ps-ease) calc(400ms + min(var(--i, 0), 3) * 100ms) backwards; }
+.reveal .slides section.arrive :is(.poll-join, .poll-notice), .reveal .slides section.arrive > .source { animation: ps-fade 400ms var(--ps-ease) 500ms backwards; }
+.reveal .slides section.arrive .units .off { animation: ps-fade 300ms var(--ps-ease) 200ms backwards; }
+.reveal .slides section.arrive .units .on { animation: ps-pop 300ms var(--ps-ease) calc(250ms + var(--i, 0) / var(--n, 1) * 450ms) backwards; }
+.reveal .slides section.arrive .hotspot { animation: ps-pop 300ms var(--ps-ease) calc(500ms + min(var(--i, 0), 6) * 80ms) backwards; }
+/* Charts: axis, then the context marks grow from zero, then the series the headline names, then the labels. */
+.reveal .slides section.arrive svg.chart :is(.axis, .grid, text.tick) { animation: ps-fade 300ms var(--ps-ease) 150ms backwards; }
+.reveal .slides section.arrive svg.chart rect:is(.highlight, .context, .s1, .s2, .s3, .s4, .s5, .s6) { animation: ps-grow-y 450ms var(--ps-ease) calc(250ms + min(var(--i, 0), 6) * 40ms) backwards; }
+.reveal .slides section.arrive svg.chart[data-grow="x"] rect:is(.highlight, .context, .s1, .s2, .s3, .s4, .s5, .s6) { animation-name: ps-grow-x; }
+.reveal .slides section.arrive svg.chart :is(path, polygon):is(.highlight, .context, .s1, .s2, .s3, .s4, .s5, .s6) { animation: ps-fade 450ms var(--ps-ease) 250ms backwards; }
+.reveal .slides section.arrive svg.chart :is(.l1, .l2, .l3, .l4, .l5, .l6) { animation: ps-draw 500ms var(--ps-ease) 250ms backwards; }
+.reveal .slides section.arrive svg.chart :is(.dot, .dot-ink, .dot-hi) { animation: ps-pop 300ms var(--ps-ease) calc(450ms + min(var(--i, 0), 8) * 25ms) backwards; }
+.reveal .slides section.arrive svg.chart :is(rect, path, polygon, circle):is(.highlight, .s1, .dot-hi) { animation-delay: 500ms; }
+.reveal .slides section.arrive svg.chart .l1 { animation-delay: 450ms; }
+.reveal .slides section.arrive svg.chart :is(text:not(.tick), .leader) { animation: ps-fade 300ms var(--ps-ease) 650ms backwards; }
+.reveal .slides section.arrive svg.chart text[data-count] { animation-delay: 250ms; }
+/* Diagrams: the parts in drawing order, then the connectors draw between them. */
+.reveal .slides section.arrive svg.diagram :is(rect, circle, ellipse, polygon, text, path:not(.line, .line-2, .hi-line, .ghost, .leader)) { animation: ps-rise 400ms var(--ps-ease) calc(150ms + min(var(--i, 0), 8) * 50ms) backwards; }
+.reveal .slides section.arrive svg.diagram :is(line, path, polyline):is(.line, .line-2, .hi-line, .ghost, .leader) { animation: ps-draw 350ms var(--ps-ease) calc(450ms + min(var(--i, 0), 5) * 40ms) backwards; }
+/* A build (fragment) that holds connectors draws them after its parts have faded in. */
+html.ps-moving .reveal section:not([data-motion="calm"]) :is(.fragment.visible :is(line, path, polyline), :is(line, path, polyline).fragment.visible):is(.line, .line-2, .hi-line, .ghost, .leader, .l1, .l2, .l3, .l4, .l5, .l6) {
+  animation: ps-draw-step 450ms var(--ps-ease) 150ms backwards; }
+html.ps-moving .reveal section:not([data-motion="calm"]) svg[data-states] [data-alt] { transition: 600ms var(--ps-ease); transition-property: x, y, width, height, cx, cy, r, rx, ry, opacity, translate, d; }
+html.ps-moving .reveal section:not([data-motion="calm"]) .poll-explain.visible { animation: ps-rise 400ms var(--ps-ease) backwards; }
+
+/* ---- Interactive elements (deck-format.md § Interactive elements). Each is a build step, so the clicker's "next"
+   works it; a click or a digit key works it directly. Controls sit in the top margin, never on the projected content. ---- */
+.reveal .talk-controls { position: absolute; grid-area: auto; top: 24px; right: var(--margin); display: flex; gap: 48px; z-index: 5; }
+.reveal :where(.talk-controls button, .hotspot, .poll.quiz .poll-option) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.reveal .talk-controls button { min-height: 72px; font-family: var(--font-body); font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj));
+  color: var(--ink-2); text-decoration: underline 4px transparent; text-underline-offset: .3em; }
+.reveal .talk-controls .talk-views { display: flex; gap: 32px; }
+.reveal .talk-controls :is([aria-pressed="true"], [aria-expanded="true"], .talk-back) { color: var(--ink); text-decoration-color: currentColor; }
+.reveal :is(.talk-controls button, .hotspot, .poll-option, .calc input, svg[data-states]):focus-visible { outline: 4px solid var(--ink); outline-offset: 6px; }
+.reveal svg[data-states] { cursor: pointer; }
+/* Hotspots: numbered markers at data-at (% of the figure); each label is a build step, opened in order. */
+.reveal figure.hotspots { position: relative; }
+.reveal figure.hotspots > :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reveal .hotspot { position: absolute; translate: -50% -50%; width: 88px; height: 88px; box-sizing: border-box; border-radius: 50%;
+  border: 6px solid var(--ink); background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 44px; line-height: 1;
+  font-weight: calc(var(--w-label) + 200 + var(--w-adj)); font-variant-numeric: lining-nums tabular-nums; }
+.reveal .hotspot:is([aria-expanded="true"], :hover) { background: var(--ink); color: var(--ground); }
+.reveal .hotspot-label { position: absolute; translate: 64px -50%; width: max-content; max-width: 560px; padding: 16px 24px; box-sizing: border-box;
+  background: var(--ground); color: var(--ink); font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj)); line-height: 1.2; }
+.reveal .hotspot-label.left { translate: calc(-100% - 64px) -50%; }
+/* Quiz reveal (a poll with "answer"): the explanation is the build step; when it shows, the answer is marked. */
+.reveal .poll-explain { position: absolute; left: 1272px; right: var(--margin); top: var(--margin); font-size: var(--t-body); line-height: 1.25; }
+.reveal .poll.quiz:has(.poll-explain.visible) .poll-join { visibility: hidden; }
+.reveal .poll.quiz:has(.poll-explain.visible) li:not(.answer) { color: var(--ink-2); }
+.reveal .poll.quiz:has(.poll-explain.visible) li.answer { font-weight: calc(var(--w-body) + 300 + var(--w-adj)); }
+.reveal .poll.quiz:has(.poll-explain.visible) li.answer .poll-option { box-shadow: inset 0 -.32em var(--hi-tint); }
+/* Mini calculator: the evidence of a split, on a sheet like the exhibit. */
+.reveal .calc { background: var(--ground-2); color: var(--ink); padding: 96px 120px 96px 96px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.reveal .calc label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 32px; font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj)); line-height: 1.2; }
+.reveal .calc input { grid-row: 2; grid-column: 1; font: inherit; color: var(--ink); margin: 0; }
+.reveal .calc .calc-in { grid-row: 2; grid-column: 2; min-width: 3ch; text-align: right; font-weight: calc(var(--w-label) + 200 + var(--w-adj)); font-variant-numeric: lining-nums tabular-nums; }
+.reveal .calc input[type="number"] { width: 5em; box-sizing: border-box; padding: 4px 16px; border: 3px solid var(--ink); background: var(--ground); font-variant-numeric: lining-nums tabular-nums; }
+.reveal .calc input[type="range"] { appearance: none; width: 100%; height: 56px; background: none; cursor: pointer; }
+.reveal .calc input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: var(--grey); }
+.reveal .calc input[type="range"]::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; margin-top: -20px; border-radius: 50%; background: var(--ink); }
+.reveal .calc input[type="range"]::-moz-range-track { height: 8px; background: var(--grey); }
+.reveal .calc input[type="range"]::-moz-range-thumb { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--ink); }
+.reveal .calc output { display: block; font-family: var(--font-head); font-size: 160px; line-height: 1; font-weight: calc(var(--w-number) + var(--w-adj));
+  letter-spacing: var(--ls-number, -.02em); font-stretch: var(--wd-number, 100%); font-variant-numeric: lining-nums tabular-nums; }
+.reveal .calc .calc-unit { display: block; margin-top: 16px; font-family: var(--font-body); font-size: var(--t-label); font-weight: calc(var(--w-label) + var(--w-adj)); letter-spacing: 0; font-stretch: 100%; color: var(--ink-2); }
+/* The end state everywhere (print, ?check, ?still): no controls, every step shown. */
+html.ps-still .talk-controls { display: none; }
+
+/* Print (?print-pdf): reveal forces block layout and its own padding; restore the grid. */
+html.reveal-print body .reveal .slides section { display: grid !important; padding: var(--margin) !important; height: 100% !important; width: 100% !important; position: relative !important; overflow: hidden !important; }
+html.reveal-print body .reveal .slides section .fragment { opacity: 1 !important; visibility: visible !important; }
+
+/* Reduced motion: no transitions and no motion (talk.js adds no .arrive either); builds still step, without animation.
+   .ps-measure: talk.js measuring the arrival for ?check. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section, .reveal .slides section .fragment, .reveal .slide-background, .reveal .poll-bar { transition: none !important; animation: none !important; }
+  html:not(.ps-measure) .reveal .slides section * { transition: none !important; animation: none !important; }
+}
+</style>
+<style>
+/* Direction, talk palette, brand overrides and embedded fonts */
+{{THEME_CSS}}
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+{{SLIDES}}
+</div>
+</div>
+<script>window.TALK = {{CONFIG}};</script>
+<script>
+{{VENDOR_JS}}
+</script>
+<script>
+{{TALK_JS}}
+</script>
+</body>
+</html>

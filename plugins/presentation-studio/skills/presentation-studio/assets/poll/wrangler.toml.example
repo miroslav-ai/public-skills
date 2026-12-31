@@ -1,0 +1,34 @@
+# Copy to wrangler.toml in the same folder as worker.js, then follow README.md.
+
+# The Worker's name. The poll will live at https://<name>.<your-subdomain>.workers.dev
+name = "poll"
+main = "worker.js"
+# Keep 2026-02-24 or later: from that date deleteAll() also removes the expiry alarm.
+compatibility_date = "2026-11-01"
+
+# If your Cloudflare login can see several accounts, put the firm's account ID here
+# (dashboard > Workers & Pages > Account ID) so the poll lands in the right one.
+# account_id = "..."
+
+# Request logs stay off: the poll promises it keeps no IP addresses or user agents.
+[observability]
+enabled = false
+
+[vars]
+# Where poll data is stored. "eu" keeps every poll's storage in the European Union.
+# Delete this line to let Cloudflare choose a location.
+# Decide before the first poll: changing it later hides existing polls (they still expire).
+JURISDICTION = "eu"
+
+[[durable_objects.bindings]]
+name = "POLLS"
+class_name = "Poll"
+
+# The free plan needs SQLite-backed Durable Objects. Never edit or remove this block
+# after the first deploy (Cloudflare's newer [exports.Poll] form is equivalent; use one, not both).
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Poll"]
+
+# Optional: serve the poll on a firm domain already on Cloudflare instead of workers.dev.
+# routes = [{ pattern = "poll.example-firm.com", custom_domain = true }]

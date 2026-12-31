@@ -1,0 +1,13 @@
+{
+  "name": "product-shots-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "product-shots framer",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/selftest.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

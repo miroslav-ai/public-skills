@@ -1,0 +1,50 @@
+/* Placard: the type is the picture. A street poster read from across a square.
+   For keynotes, lightning talks and story-led conference talks; large rooms, far back rows.
+   Signature: fit-to-measure statements (talk.js narrows Archivo's width axis, then the size) and
+   field slides at every seam. Never: coloured last words, staccato slogans, all caps, outlined or
+   shadowed type, black boxes and offset shadows, two statements on a slide, kickers, emoji. */
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo/archivo-latin-wdth-normal.woff2) format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo/archivo-latin-ext-wdth-normal.woff2) format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Palette: derive_palette("#f7d22a", ink "#111921") — rain-jacket yellow owning the seams, asphalt ink */
+  --field: #f7d22a; --field-ink: #111921; --ink: #111921; --ink-2: #4a545d; --grey: #848a90;
+  --ground: #ffffff; --ground-2: #ebeff2; --hi: #9e6c00; --hi-mid: #b58e53; --hi-tint: #f5e5cf;
+  --chart-1: var(--hi); --chart-2: var(--grey); --chart-3: #00675a; --chart-4: #293a9c; --chart-5: #772e00; --chart-6: #5671d8;
+  --font-head: "Archivo", "Arial Narrow", sans-serif; --font-body: "Archivo", Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  /* Type scale (canvas px) */
+  --t-source: 26px; --t-label: 40px; --t-body: 56px; --t-lead: 64px; --t-head: 108px; --t-state: 288px;
+  --t-display: 288px; --t-number: 520px; --t-image: 132px; --t-question: 144px; --t-option: 64px; --t-quote: 120px; --t-timer: 340px;
+  --w-display: 800; --w-head: 750; --w-body: 450; --w-label: 600; --w-number: 800; --w-quote: 700;
+  --wd-display: 100%; --wd-head: 87.5%; --wd-number: 75%;
+  --lh-display: .92; --lh-head: .98; --lh-body: 1.25; --lh-quote: 1.02;
+  --ls-display: -.015em; --ls-head: -.01em; --ls-number: -.03em;
+  /* talk.js fitting: width axis first (100 -> 75, 62 for long-word languages), then size */
+  --fit-max: 288; --fit-min: 144; --fit-lines: 3; --fit-widths: 100 87.5 75;
+}
+
+/* One element per slide: statements span all 12 columns; title, seams and close sit bottom-left. */
+.reveal section[data-kind="statement"] > :is(h1, h2),
+.reveal section[data-kind="title"] > h1,
+.reveal section[data-kind="section"] > :is(h1, h2) { grid-column: 1 / -1; }
+.reveal section[data-kind="close"] { grid-template-rows: 1fr auto 264px; }
+.reveal section[data-kind="close"] > :is(h1, h2) { grid-row: 2; grid-column: 1 / -1; }
+.reveal section[data-kind="close"] > :is(p, .ask) { grid-row: 3; }
+.reveal section[data-kind="close"]:has(.qr) > :is(h1, h2) { grid-column: 1 / 10; }
+.reveal section[data-kind="statement"] > :is(h1, h2) { --fit-max: 288; }
+.reveal section[data-kind="poll"] > h2 { --fit-max: 160; --fit-min: 112; }
+.reveal section[data-kind="title"] > :is(p, .byline) { font-size: 48px; font-weight: 600; }
+/* Claim headlines are narrower and heavy, so a long claim stays on two lines over its evidence. */
+.reveal h2 { max-width: none; }
+.reveal section:is([data-kind="split"], [data-layout="split"]) { --t-split: 96px; }
+.reveal section:is([data-kind="split"], [data-layout="split"]) > h2 { --fit-min: 64; --fit-widths: 87.5 75; }   /* 3 lines: narrow first, then smaller */
+.reveal blockquote.quote p { font-weight: 700; font-stretch: 87.5%; letter-spacing: -.01em; }
+.reveal section > blockquote.quote > p { --fit-max: 176; --fit-min: 112; --fit-lines: 4; }
+.reveal section:is([data-kind="quote"], [data-layout="quote"]) > blockquote { grid-column: 1 / -1; }
+.reveal .compare .ref { font-stretch: 75%; }
+.reveal :is(.chart, .diagram) text.note { font-weight: 700; }

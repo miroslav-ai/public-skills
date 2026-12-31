@@ -1,0 +1,46 @@
+/* Figure: the diagram is the slide. A textbook figure plate, or a demonstration on a lab bench.
+   For lectures, training, technical and research talks, workshops, teaching webinars.
+   Signature: the growing figure (one diagram built across 2–5 slides in the same place, reveal
+   auto-animate with data-id). Faces: Atkinson Hyperlegible Next, Mono for code, formulas and timers.
+   Never: icon grids, pill nodes with chevrons, legend boxes, numbered coloured circles, mono for prose,
+   comment-style kickers, grid-paper backgrounds, pale cards, top bands. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-italic.woff2) format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2) format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url(../fonts/atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url(../fonts/atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Palette: derive_palette("#005c64", ink "#0e1d24") — one subject hue in three steps (hi, hi-mid, hi-tint) */
+  --field: #005c64; --field-ink: #ffffff; --ink: #0e1d24; --ink-2: #45555e; --grey: #828b8f;
+  --ground: #ffffff; --ground-2: #ebeff2; --hi: #005c64; --hi-mid: #56a0a8; --hi-tint: #ceeff3;
+  --chart-1: var(--hi); --chart-2: var(--grey); --chart-3: #295400; --chart-4: #2b7ad6; --chart-5: #4d8e16; --chart-6: #007c59;
+  --font-head: "Atkinson Hyperlegible Next", Verdana, sans-serif; --font-body: "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace; --font-timer: var(--font-mono);
+  --t-source: 26px; --t-label: 44px; --t-body: 52px; --t-lead: 64px; --t-head: 84px; --t-state: 160px;
+  --t-display: 160px; --t-number: 400px; --t-image: 104px; --t-question: 128px; --t-option: 60px; --t-quote: 96px; --t-timer: 320px; --t-step: 56px;
+  --w-display: 700; --w-head: 700; --w-body: 420; --w-label: 560; --w-number: 700; --w-quote: 600;
+  --lh-display: 1; --lh-head: 1.05; --lh-body: 1.3; --lh-quote: 1.12;
+  --fit-max: 176; --fit-min: 128; --fit-lines: 3;
+}
+
+/* Figure-led: the claim stays one or two lines so the figure gets rows 2–6. */
+.reveal h2 { max-width: 20em; }
+.reveal section[data-kind="title"] > h1 { --fit-max: 176; --fit-min: 128; }
+.reveal section[data-kind="poll"] > h2 { --fit-max: 144; --fit-min: 104; }
+.reveal :is(.chart, .diagram) text { font-weight: 560; }
+.reveal .timer { font-weight: 500; letter-spacing: 0; }
+.reveal pre, .reveal code { font-weight: 500; }

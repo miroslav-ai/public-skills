@@ -1,0 +1,49 @@
+/* Counsel: one sturdy serif argues. An advocate's written opinion in a robust book face, bound
+   with coloured divider sheets between the sections.
+   For client pitches, client seminars and webinars, professional-services board talks.
+   Signature: divider sheets (field seams carrying the section's claim) and exhibits (the exact
+   wording of a clause, statute or email, operative words in weight 800, marked "exact wording").
+   Face: Besley, one family for everything. Never: navy with gold, a sans body under the serif,
+   side rules on quotes, pale cards or rounded boxes, crests, gavels, scales, handshakes,
+   "Part 1 · Name" kickers, zebra tables, italic for emphasis, an 18 px grey disclaimer. */
+@font-face { font-family: "Besley"; src: url(../fonts/besley/besley-latin-wght-normal.woff2) format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Besley"; src: url(../fonts/besley/besley-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Besley"; src: url(../fonts/besley/besley-latin-wght-italic.woff2) format("woff2");
+  font-weight: 400 900; font-style: italic; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Besley"; src: url(../fonts/besley/besley-latin-ext-wght-italic.woff2) format("woff2");
+  font-weight: 400 900; font-style: italic; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Palette: derive_palette("#153528") — a deep low-chroma field (no navy); the brand primary replaces it */
+  --field: #153528; --field-ink: #ffffff; --ink: #071a13; --ink-2: #43584f; --grey: #838c88;
+  --ground: #ffffff; --ground-2: #ebf0ed; --hi: #298462; --hi-mid: #56a181; --hi-tint: #d4f0e2;
+  --chart-1: var(--hi); --chart-2: var(--grey); --chart-3: #8a0700; --chart-4: #443198; --chart-5: #7368d4; --chart-6: #005449;
+  --font-head: "Besley", Georgia, serif; --font-body: "Besley", Georgia, serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --t-source: 26px; --t-label: 40px; --t-body: 52px; --t-lead: 64px; --t-head: 96px; --t-state: 144px;
+  --t-display: 168px; --t-number: 400px; --t-image: 104px; --t-question: 128px; --t-option: 60px; --t-quote: 100px;
+  --t-timer: 300px; --t-table: 44px; --t-exhibit: 60px;
+  --w-display: 700; --w-head: 680; --w-body: 430; --w-label: 500; --w-number: 700; --w-quote: 450;
+  --lh-display: 1; --lh-head: 1.05; --lh-body: 1.3; --lh-quote: 1.15;
+  --ls-display: -.01em; --ls-number: -.02em;
+  --fit-max: 160; --fit-min: 128; --fit-lines: 3;
+}
+
+/* The claim takes a wide measure in C1–C9; evidence is an exhibit beside it (7/5). */
+.reveal h2 { max-width: none; grid-column: 1 / 10; }
+.reveal section[data-kind="title"] > h1 { grid-column: 1 / 10; --fit-max: 176; --fit-min: 144; }
+.reveal section[data-kind="poll"] > h2 { --fit-max: 136; --fit-min: 104; }
+.reveal section:is([data-kind="split"], [data-layout="split"]) { --t-split: 88px; }
+.reveal section:is([data-kind="split"], [data-layout="split"]) > h2 { --fit-min: 64; }   /* a long claim in 3 lines */
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair) > .exhibit { left: 984px; }
+.reveal section:is([data-kind="split"], [data-layout="split"]):not(.pair):has(> .exhibit) > :not(.evidence, .source, img, figure, svg, table, .exhibit, aside) { grid-column: 1 / 7; }   /* photos still bleed from x 840 */
+.reveal .exhibit { padding: 120px 120px 120px 96px; }
+.reveal .exhibit blockquote { font-weight: 430; }
+.reveal .exhibit figcaption { font-size: 36px; }
+.reveal :is(.chart, .diagram) text.note { font-weight: 600; }

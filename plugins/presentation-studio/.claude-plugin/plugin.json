@@ -1,0 +1,8 @@
+{
+  "name": "presentation-studio",
+  "version": "1.3.0",
+  "description": "Prepares a talk and its slides from any topic, from a keynote or lecture to a pitch, board update or workshop, in Claude Slides, PowerPoint, Google Slides or an HTML deck. Use for \"make me slides\", \"pitch deck\", \"help me prepare a talk\", \"review my slides\", \"coach my rehearsal\", \"prezentace\", \"přednáška\", \"připrav mi slajdy\". Writes the storyline, deck, speaker notes, Q&A prep and handout. Not for small edits to an existing .pptx (the pptx skill), posters or video.",
+  "author": {
+    "name": "AgiLawyer"
+  }
+}

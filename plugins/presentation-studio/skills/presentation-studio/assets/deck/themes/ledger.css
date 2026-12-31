@@ -1,0 +1,39 @@
+/* Ledger: the annotated chart is the slide. A reported news graphic, or a lab's results plate.
+   For investor pitches, board and internal updates, research results, data-led conference talks.
+   Signature: the annotated chart (the finding written at the data point, the named series in the
+   highlight, everything else grey) and numbers that always come with their comparison.
+   Face: Schibsted Grotesk. Never: KPI tiles or card rows, a big number alone, legends where direct
+   labels fit, dual axes, gridline cages, donuts with a number in the hole, gradients or 3D,
+   coloured chart titles, mono as decoration. */
+@font-face { font-family: "Schibsted Grotesk"; src: url(../fonts/schibsted-grotesk/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(../fonts/schibsted-grotesk/schibsted-grotesk-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Palette: derive_palette("#1f4f8c") — one highlight hue for the series the headline names, greys for the rest */
+  --field: #1f4f8c; --field-ink: #ffffff; --ink: #0d1623; --ink-2: #485363; --grey: #858a91;
+  --ground: #ffffff; --ground-2: #eceff3; --hi: #1f4f8c; --hi-mid: #7097cc; --hi-tint: #d9e9ff;
+  --chart-1: var(--hi); --chart-2: var(--grey); --chart-3: #8a0700; --chart-4: #b36300; --chart-5: #00675a; --chart-6: #5671d8;
+  --font-head: "Schibsted Grotesk", Arial, sans-serif; --font-body: "Schibsted Grotesk", Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --t-source: 26px; --t-label: 42px; --t-body: 52px; --t-lead: 64px; --t-head: 84px; --t-state: 160px;
+  --t-display: 168px; --t-number: 400px; --t-image: 104px; --t-question: 128px; --t-option: 60px; --t-quote: 92px;
+  --t-timer: 300px; --t-table: 48px;
+  --w-display: 750; --w-head: 700; --w-body: 420; --w-label: 500; --w-number: 800; --w-quote: 600;
+  --lh-display: .98; --lh-head: 1.04; --lh-body: 1.28; --lh-quote: 1.1;
+  --ls-display: -.02em; --ls-head: -.01em; --ls-number: -.035em;
+  --fit-max: 176; --fit-min: 128; --fit-lines: 3;
+}
+
+/* The chart gets the room: the finding headline stays on one line (two at most). */
+.reveal h2 { max-width: none; }
+.reveal section[data-kind="title"] > h1 { --fit-max: 176; --fit-min: 128; }
+.reveal section[data-kind="poll"] > h2 { --fit-max: 136; --fit-min: 104; }
+.reveal section[data-kind="number"] > .number { line-height: .88; }
+.reveal .compare .ref { font-weight: 700; }
+.reveal :is(.chart, .diagram) text.tick { font-weight: 400; }
+.reveal :is(.chart, .diagram) text.note { font-weight: 500; }
+.reveal :is(.chart, .diagram) text.value { font-weight: 700; }
