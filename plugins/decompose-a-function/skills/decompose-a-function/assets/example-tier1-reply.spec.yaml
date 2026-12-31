@@ -1,0 +1,52 @@
+# A filled build-spec, matching the worked example in references/building.md.
+# Use it to demonstrate the toolchain end to end:
+#   python scripts/validate_spec.py assets/example-tier1-reply.spec.yaml
+#   python scripts/scaffold_skill.py assets/example-tier1-reply.spec.yaml --out /tmp
+automation:
+  name: draft-tier1-reply
+  mechanism: skill
+  one_liner: Drafts a first-pass reply to a common support ticket, grounded in the account's context and the knowledge base.
+  trigger:
+    when: '"draft a reply to this ticket", or a new tier-1 ticket landing in the queue'
+  inputs:
+    - name: ticket text
+      source: user paste or helpdesk connector
+    - name: account context
+      source: CRM connector
+    - name: known answers
+      source: knowledge-base folder
+  steps:
+    - Classify the ticket against the common-issue list
+    - Pull the account's plan, recent tickets, and entitlements
+    - Retrieve the matching knowledge-base answers
+    - Draft a reply in house tone with the specific account details filled in
+    - Attach the sources it used so the agent can check them
+  human_checkpoints:
+    - after: draft the reply
+      approves: the tier-1 agent handling the ticket
+      why: novel judgement — a person owns every customer-facing send
+  outputs:
+    - name: draft reply
+      format: message
+  tools_and_data:
+    - name: helpdesk
+      type: connector
+      access: confirmed
+    - name: CRM
+      type: connector
+      access: confirmed
+    - name: knowledge-base folder
+      type: system
+      access: confirmed
+  edge_cases:
+    - case: ticket matches no known issue
+      handling: stop and flag for the agent rather than guessing
+    - case: angry or escalation language detected
+      handling: route to the escalation queue, do not draft
+  success_criteria:
+    - Draft needs only light edits for most common tickets
+    - Never sends on its own, always leaves a draft
+  test_prompts:
+    - "Draft a reply to this ticket: 'I was charged twice this month.'"
+    - "Customer says their export keeps failing — draft a first reply."
+  value_note: Roughly a third of tier-1 effort, Middle band, high volume.

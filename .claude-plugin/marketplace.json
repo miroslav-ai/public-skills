@@ -19,6 +19,11 @@
       "name": "presentation-studio",
       "source": "./plugins/presentation-studio",
       "description": "Prepares a talk and its slides from any topic, from a keynote or lecture to a pitch, board update or workshop, in Claude Slides, PowerPoint, Google Slides or an HTML deck. Use for \"make me slides\", \"pitch deck\", \"help me prepare a talk\", \"review my slides\", \"coach my rehearsal\", \"prezentace\", \"přednáška\", \"připrav mi slajdy\". Writes the storyline, deck, speaker notes, Q&A prep and handout. Not for small edits to an existing .pptx (the pptx skill), posters or video."
+    },
+    {
+      "name": "decompose-a-function",
+      "source": "./plugins/decompose-a-function",
+      "description": "Decides which parts of a job, team or process go to AI and which stay human, then builds the top ones as skills, scheduled tasks, connector workflows or scripts. Use for \"what could AI take over in my work\", \"what should stay human\", automations for a client, an AI workshop; Czech „co z mé práce automatizovat“, „co může převzít AI“, „AI workshop pro kancelář“. Not for refactoring code, tracker tickets, pricing a build, an already specified skill (skill-creator) or slides (presentation-studio)."
     }
   ]
 }

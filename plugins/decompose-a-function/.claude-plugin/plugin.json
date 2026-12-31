@@ -1,0 +1,8 @@
+{
+  "name": "decompose-a-function",
+  "version": "1.1.0",
+  "description": "Decides which parts of a job, team or process go to AI and which stay human, then builds the top ones as skills, scheduled tasks, connector workflows or scripts. Use for \"what could AI take over in my work\", \"what should stay human\", automations for a client, an AI workshop; Czech „co z mé práce automatizovat“, „co může převzít AI“, „AI workshop pro kancelář“. Not for refactoring code, tracker tickets, pricing a build, an already specified skill (skill-creator) or slides (presentation-studio).",
+  "author": {
+    "name": "AgiLawyer"
+  }
+}

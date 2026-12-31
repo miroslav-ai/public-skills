@@ -1,0 +1,31 @@
+automation:
+  name: <short-kebab-name>
+  mechanism: skill            # skill | scheduled_task | connector_workflow | script | parallel_runs | project
+  one_liner: <what it does, one sentence>
+  trigger:
+    when: <request phrase(s) | schedule | system event>
+  inputs:
+    - name: <input>
+      source: <user paste | Drive | Gmail | connector | file>
+  steps:
+    - <step 1, verb-first>
+  human_checkpoints:
+    - after: <step>
+      approves: <a named person, not a group>
+      why: <regulatory | irreversible | adversarial | novel judgement>
+  outputs:
+    - name: <output>
+      format: <doc | table | message | file | json>
+  tools_and_data:
+    - name: <tool or system>
+      type: connector          # connector | system | library | none
+      access: unconfirmed      # confirmed | blocked | unconfirmed — an unstated assumption is the bug
+  edge_cases:
+    - case: <messy input / missing data / low confidence>
+      handling: <stop and ask | escalate to owner | skip and log>
+  success_criteria:
+    - <testable condition>
+  test_prompts:
+    - <realistic user prompt>
+  value_note: <why it clears the value bar>
+
