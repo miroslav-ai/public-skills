@@ -1,6 +1,6 @@
 {
   "name": "product-shots",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Turns real app screenshots into framed, annotated marketing images with sensitive data covered: crop, solid redaction boxes, numbered callouts with a legend, an optional window bar, at 2x. Use for \"make a product shot\", \"hero image from this screenshot\", \"annotate this screenshot\", \"hide client data in a screenshot\", \"screenshot na web\", \"začerni údaje na screenshotu\". Not for taking the screenshot itself, diagrams or illustrations. Works on PNG or JPEG files; never logs in.",
   "author": {
     "name": "AgiLawyer"
