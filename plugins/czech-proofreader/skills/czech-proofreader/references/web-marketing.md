@@ -3,7 +3,6 @@
 ## Obsah
 
 - 1. Nadpisy bez tečky
-- Konec roku se blíží!
 - 2. Konzistentní stylizace nadpisů (title case vs. sentence case)
 - 3. HTML entity
 - 4. Pomlčky v HTML
@@ -202,7 +201,7 @@ Co byste v té situaci udělali vy?
 - **280 znaků** v jednom tweetu (vlákno pro delší obsahy).
 - **Zkratky bez ztráty významu**: `vč.` (včetně), `apod.`, `tj.`.
 - Bez hashtagů, nebo max 1–2.
-- Konverzační tón, ne formalní.
+- Konverzační tón, ne formální.
 
 ### Instagram
 
@@ -224,7 +223,7 @@ Co byste v té situaci udělali vy?
 
 **Pravidla:**
 - 30–50 znaků (mobilní náhled = ~30 znaků).
-- Žádné `VERZÁLKY`, `RE:`, `FW:` přidané umělě (filtry je rovnou pošlou do spamu).
+- Žádné `VERZÁLKY`, `RE:`, `FW:` přidané uměle (filtry je rovnou pošlou do spamu).
 - Žádné spamové fráze: `ZDARMA`, `LEVNĚ`, `PROČTI TO TEĎ`.
 - Konkrétní hodnota: `5 změn v zákoníku práce 2025` lépe než `Newsletter č. 12`.
 
@@ -245,7 +244,7 @@ tvoří **druhou polovinu** nákupu otevření.
 
 - 2–3 odstavce + jedno CTA.
 - Obrázky pomocníky, ne náhradou textu (e-mailové klienty často blokují obrázky).
-- Patička s odhlášením – povinná dle GDPR.
+- Patička s odhlášením – povinná podle zákona č. 480/2004 Sb..
 
 ---
 
@@ -294,8 +293,9 @@ tvoří **druhou polovinu** nákupu otevření.
 ```
 ✓ alt="Advokát Mgr. Jan Novák v kanceláři AK Novák & partneři"
 ✗ alt="image1.jpg"
-✗ alt=""
 ```
+
+Čistě ozdobný obrázek má mít prázdný `alt=""`.
 
 ---
 
@@ -316,7 +316,7 @@ vizuální kontrolu nebo automatický check kódování.
 Web má víc redaktorů → smíšené uvozovky:
 - Jedna stránka: `"text"`, `„text“`, `'text'`, `‚text‘` všechny v jednom HTML.
 
-**Sjednoť na `„...“"`** (české), případně `<q lang="cs">...</q>` HTML elementem.
+**Sjednoť na „…“** (české), případně `<q lang="cs">...</q>` HTML elementem.
 
 ### Pomlčky jako oddělovače v breadcrumbs
 
@@ -330,7 +330,7 @@ Domů > Služby > Občanské právo
 
 | Špatně | Lépe |
 |--------|------|
-| `Domů - Služby - Kontakt` | `Domů — Služby — Kontakt` _nebo_ `Domů · Služby · Kontakt` _nebo_ ikony |
+| `Domů - Služby - Kontakt` | `Domů – Služby – Kontakt` _nebo_ `Domů · Služby · Kontakt` _nebo_ ikony |
 
 ---
 
@@ -350,9 +350,9 @@ Marketingové texty se čtou ze 70 % na mobilu:
 | Element | Web | Newsletter | Sociální sítě | Tištěná inzerce |
 |---------|-----|------------|---------------|-----------------|
 | Tón | osobní, „Vy“ | osobní, „Vy“ | konverzační, „my“ | formální, „klient“ |
-| Pomlčky | – (en) | – (en) | – (en) nebo - | – (en) |
+| Pomlčky | – (en) | – (en) | – (en) | – (en) |
 | Uvozovky | „...“ | „...“ | „...“ | „...“ |
-| Datum | `15. 3. 2025` | `15. 3. 2025` | `15. 3.` nebo `15/3` | `15. března 2025` |
+| Datum | `15. 3. 2025` | `15. 3. 2025` | `15. 3.` | `15. března 2025` |
 
 **Pravidlo:** Jedna firma → jedna „voice“ napříč kanály. Sjednoť styl v
 **brand book**u a drž ho.
@@ -364,5 +364,5 @@ Marketingové texty se čtou ze 70 % na mobilu:
 - **ČSN 01 6910:2014** – typografie obecně.
 - **Sazba pro web** (Jindřich Karásek, online resources) – webový úzus.
 - **WCAG 2.1 AA** – přístupnost (kontrast, alt texty).
-- **GDPR čl. 13** – povinnost informování v marketingu, opt-out v newsletterech.
+- **Zákon č. 480/2004 Sb.** – obchodní sdělení a odhlášení z newsletteru.
 - **Etický kodex advokátů ČAK** – omezení reklamy na právní služby.

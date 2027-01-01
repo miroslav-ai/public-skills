@@ -29,6 +29,11 @@ from dataclasses import dataclass, asdict, field
 from itertools import accumulate
 from typing import Callable, Iterable, List, Optional, Tuple
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import spell  # type: ignore
+
 # ──────────────────────────────────────────────────────────────────────────
 # Constants
 # ──────────────────────────────────────────────────────────────────────────
@@ -312,6 +317,18 @@ def _vocative(name: str) -> str:
     return name                                      # -l, -s, -z, -th…: leave to the reader
 
 
+# Titles and offices after "pane": "pane doktor" is never right, so the list is safe to fix.
+_TITLE_VOC = {
+    "doktor": "doktore", "inženýr": "inženýre", "magistr": "magistře", "profesor": "profesore",
+    "docent": "docente", "ředitel": "řediteli", "předseda": "předsedo", "starosta": "starosto",
+    "advokát": "advokáte", "ministr": "ministře", "prezident": "prezidente", "senátor": "senátore",
+    "poslanec": "poslanče", "primátor": "primátore", "hejtman": "hejtmane", "kolega": "kolego",
+    "jednatel": "jednateli", "notář": "notáři", "primář": "primáři", "místopředseda": "místopředsedo",
+}
+# Women's first names ending in a consonant have no vocative ending.
+_FEM_CONS = {"dagmar", "ester", "karin", "miriam", "ingrid", "carmen", "nikol", "nicol", "rút", "ruth", "elen"}
+
+
 # Words that may stand right before a subordinating conjunction without a comma:
 # coordinating conjunctions, focusing particles and compound conjunctions
 # ("i když", "jen pokud", "místo aby", "ne že", "co když").
@@ -403,6 +420,28 @@ _MISSPELLINGS = [
     (r"\bkůli\b", "kvůli"),
     (r"\bzda-li\b", "zdali"),
     (r"\bstandart(n[íě]\w*)?\b", r"standard\1"),          # not "standarta" (a flag)
+    (r"\bzůčast(\w+)", r"zúčast\1"),                      # zůčastnit → zúčastnit
+    (r"\b(samo)?zřejmně\b", r"\1zřejmě"),
+    (r"\bsoukromně\b", "soukromě"),
+    (r"\bpřipoměl(\w*)", r"připomněl\1"),
+    (r"\b(u|po)vědomně([ln]\w*)", r"\1vědomě\2"),        # uvědomněl → uvědoměl
+    (r"\b(vý|z|prů|s|po)mně([rn]\w*)", r"\1mě\2"),      # výmněna, průmněr, smněr
+    (r"\bvubec\b", "vůbec"),
+    (r"\bzkrz\b", "skrz"),
+    (r"\bspůsob(\w*)", r"způsob\1"),
+    (r"\bspožd(\w+)", r"zpožd\1"),
+    (r"\bspracov(\w+)", r"zpracov\1"),
+    (r"\bspětn(\w+)", r"zpětn\1"),
+    (r"\bstrat(il\w*|it)\b", r"ztrat\1"),
+    (r"\bzhromážd(\w+)", r"shromážd\1"),
+    (r"\bzchvál(\w+)", r"schvál\1"),
+    (r"\bpřesvěč(\w+)", r"přesvědč\1"),
+    (r"\bpernament(\w+)", r"permanent\1"),
+    (r"\bpovinost(\w*)", r"povinnost\1"),
+    (r"\bsnámi\b", "s námi"),
+    (r"\bsvámi\b", "s vámi"),
+    (r"\bsemnou\b", "se mnou"),
+    (r"\bstebou\b", "s tebou"),
     (r"\bzapoměl(\w*)", r"zapomněl\1"),
     (r"\bvzpoměl(\w*)", r"vzpomněl\1"),
     (r"\b(\w*?)rozumně([ln]\w*)", r"\1rozumě\2"),         # nedorozumnění; not "rozumně"
@@ -432,6 +471,14 @@ def _no_negation_follows(m: re.Match) -> str:
         return m.group(0)
     verb = "není" if m.group(1).lower() == "je" else "ne" + m.group(1)
     return f"{verb} {m.group(2)}"
+
+
+def _date_space(m: re.Match) -> str:
+    """1.1.2025 → 1. 1. 2025; unchanged when the text uses the two-digit form 01.02.2025."""
+    if re.fullmatch(r"\d\d\.\d\d\.\d{4}", m.group(0)) and re.search(
+            r"\b(?:0\d\.\d\d|\d\d\.0\d)\.\d{4}\b", m.string):
+        return m.group(0)
+    return f"{int(m.group(1))}. {int(m.group(2))}. {m.group(3)}"
 
 
 _NOT_UNIT_BEFORE = {"č", "číslo", "příloha", "přílohy", "příloze", "třída", "třídy", "třídě", "bod", "verze"}
@@ -518,8 +565,25 @@ def make_detectors() -> List[Detector]:
     D.append(_det(
         "datum", "error", "Mezery v datu – 1. 1. 2025",
         r"\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b",           # also half-spaced 1.1. 2025
-        lambda m: f"{m.group(1)}. {m.group(2)}. {m.group(3)}",
+        _date_space,
         priority=3,
+    ))
+    # 01.01.2025 is allowed in business letters (ČSN 01 6910, two-digit form), so a question
+    D.append(_det(
+        "datum", "warning", "V běžném textu 1. 1. 2025; tvar 01.01.2025 připouští ČSN v úřední a obchodní korespondenci",
+        r"\b(\d\d)\.(\d\d)\.(\d{4})\b",
+        lambda m: m.group(0) if _date_space(m) != m.group(0)
+        else f"{int(m.group(1))}. {int(m.group(2))}. {m.group(3)}",
+        auto_safe=False,
+        priority=3,
+    ))
+    # "1.1.2025-31.12.2025": more than one word on each side, so a spaced dash
+    D.append(_det(
+        "datum", "error", "Rozsah dat: 1. 1. 2025 – 31. 12. 2025",
+        r"\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})[ \u00a0]?[-–][ \u00a0]?(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b",
+        lambda m: m.group(0) if m.group(0).count(" ") == 6
+        else "{}. {}. {} – {}. {}. {}".format(*(int(g) for g in m.groups())),
+        priority=4,
     ))
 
     # 8b. Day number glued to a (genitive) month name: 5.května → 5. května
@@ -600,8 +664,9 @@ def make_detectors() -> List[Detector]:
     # "490,- Kč" → "490 Kč"; a bare "490,-" → "490 Kč" for review
     D.append(_det(
         "mena", "error", "Celé částky: 490 Kč, nebo 490,– Kč (pomlčka, ne spojovník)",
-        r"(?<!\d)(\d+),-(?![\w-])",
-        lambda m: f"{m.group(1)},{NDASH}",
+        r"(?<![\d.])(\d{1,3}(?:\.\d{3})+|\d+),-(?:(?=Kč\b)|(?![\w-]))",
+        lambda m: m.group(1).replace(".", NBSP) + f",{NDASH}" + (" " if m.string[m.end():m.end() + 1] == "K" else ""),
+        priority=4,
     ))
     # "činí 20%." — before punctuation it is always the noun use, so always spaced.
     D.append(_det(
@@ -800,6 +865,26 @@ def make_detectors() -> List[Detector]:
     # 26. Nominative instead of vocative: "pane Novák" → "pane Nováku"
     # Warning only — can't auto-fix safely (foreign names stay nominative).
     D.append(_det(
+        "vokativ", "warning", "5. pád v oslovení – „pane doktore“",
+        rf"\b([Pp]ane)([ \u00a0])({'|'.join(_TITLE_VOC)})\b",
+        lambda m: f"{m.group(1)}{m.group(2)}{_TITLE_VOC[m.group(3)]}",
+        auto_safe=False,
+    ))
+    D.append(_det(
+        "vokativ", "warning", "5. pád v oslovení – „paní ředitelko“",
+        r"\b((?:[Vv]ážená|[Mm]ilá|[Dd]obrý den,?)[ \u00a0]paní[ \u00a0]\w+k)a\b(?=[ \u00a0]*(?:[,!\n]|\Z))",
+        lambda m: f"{m.group(1)}o",
+        auto_safe=False,
+        priority=3,
+    ))
+    # "Ahoj Petr," "Milý Tomáš," "Dobrý den, Honza," at the start of a line
+    D.append(_det(
+        "vokativ", "warning", "5. pád v oslovení – „Ahoj Petře“",
+        rf"(?m)^([ \t]*(?:Ahoj|Čau|Nazdar|Zdravím|Milý|Milá|Dobrý den),?[ \u00a0])([{UP}][{LO}]+)(?=[ \t]*(?:[,!]|$))",
+        lambda m: m.group(0) if m.group(2).lower() in _FEM_CONS else f"{m.group(1)}{_vocative(m.group(2))}",
+        auto_safe=False,
+    ))
+    D.append(_det(
         "vokativ", "warning", "5. pád (vokativ) v oslovení – „pane Nováku“",
         rf"\b([Pp]ane)([ \u00a0])([{UP}][{LO}]+)\b",
         lambda m: m.group(0) if m.group(3) in _TITLES                       # pane Mgr. Nováku
@@ -935,6 +1020,17 @@ def make_detectors() -> List[Detector]:
         priority=3,
     ))
     D.append(_det(
+        "mezery", "warning", "Dvě tečky na konci věty: jedna, nebo výpustek (…)",
+        rf"(?<=[{LO}])\.\.(?=\s|\Z)",
+        lambda m: ".",
+        auto_safe=False,
+    ))
+    D.append(_det(
+        "velka_pismena", "error", "Vánoce, Velikonoce a Česká republika se píší s velkým písmenem",
+        r"\b(?:vánoc(?:e|ích|ům|emi)?|velikonoc(?:e|ích|ům|emi)?|česk(?:á|é|ou)(?=[ \u00a0]republi[kc]))\b",
+        lambda m: m.group(0)[0].upper() + m.group(0)[1:],
+    ))
+    D.append(_det(
         "zkratky", "warning", "Zkratky tj., aj., tzv. – s tečkou na konci, bez tečky uvnitř",
         r"\b(t\.j\.|a\.j\.|tzv(?=[ \u00a0]))",
         lambda m: {"t.j.": "tj.", "a.j.": "aj.", "tzv": "tzv."}[m.group(1).lower()],
@@ -1056,6 +1152,51 @@ def make_detectors() -> List[Detector]:
         flags=re.IGNORECASE,
     ))
 
+    # "Dejte mě vědět", "chybí mě" → mi: verbs that take the dative
+    D.append(_det(
+        "me_mne", "warning", "Komu? – 3. pád mi (nebo mně)",
+        r"\b((?:dej|dejte|dáte|dal[aiy]?|dám)(?=[ \u00a0]mě[ \u00a0](?:prosím[ \u00a0])?(?:vědět|pokoj|šanci|najevo))"
+        r"|(?:ne)?(?:líbí|hodí|zdá)[ \u00a0]se|(?:ne)?(?:chybí|patří|vyhovuje|říkej(?:te)?|řekn(?:i|ěte|ete|eš|e)|řekl[aiy]?|řekněte"
+        r"|napiš(?:te)?|napíš(?:ete|eš|e)|napsal[aiy]?|poraď(?:te)?|porad(?:í|íte|il[aiy]?)|vysvětl(?:i|ete|ěte|il[aiy]?)"
+        r"|pomoz(?:te)?|pomůž(?:e|ete|eš|ou)|pomohl[aiy]?|zavolej(?:te)?|odpov(?:ěz|ězte|ěděl[aiy]?)))[ \u00a0](mě)\b",
+        lambda m: f"{m.group(0)[:-len(m.group(2))]}{_keep_case(m.group(2), 'mi')}",
+        flags=re.IGNORECASE,
+        auto_safe=False,
+    ))
+    # "zajímá mně", "mně to baví" → mě: verbs that take the accusative
+    _acc = (r"(?:ne)?(?:zajím(?:á|al[aoiy]?)|bav(?:í|il[aoiy]?)|těš(?:í|il[aoiy]?)|mrz(?:í|el[aoiy]?)"
+            r"|překvap(?:í|il[aoiy]?)|potěš(?:í|il[aoiy]?)|bol(?:í|el[aoiy]?)|nud(?:í|il[aoiy]?)|štve|štval[aoiy]?)")
+    D.append(_det(
+        "me_mne", "warning", "Koho, co? – 4. pád mě",
+        rf"\b({_acc}[ \u00a0])mně\b|\bmně((?:[ \u00a0](?:to|moc|velmi|hodně|ale|také|už))*[ \u00a0]{_acc})\b",
+        lambda m: f"{m.group(1)}mě" if m.group(1) else _keep_case(m.group(0)[:3], "mě") + m.group(2),
+        flags=re.IGNORECASE,
+        auto_safe=False,
+    ))
+    # "Všichni pojištěnci by měly" → "měli"; a noun in -ly (podíly) has no form in -li
+    D.append(_det(
+        "shoda", "warning", "Shoda: všichni, kteří, tito… mají přísudek s -i",
+        r"\b(?:všichni|kteří|tito|někteří|mnozí)\b[^.,;:!?()\n]{1,60}?\b(\w+l)y\b",
+        lambda m: m.group(0)[:-1] + "i" if spell.known(m.group(1).lower() + "i") else m.group(0),
+        flags=re.IGNORECASE, auto_safe=False,
+    ))
+    # "zdravé záda", "velké data": neuter nouns in the plural take -á
+    D.append(_det(
+        "shoda", "warning", "Shoda: záda, data, ústa… jsou střední rod, množné číslo – zdravá záda",
+        r"\b(\w+)é(?= (?:záda|ústa|vrata|kamna|játra|prsa|data|média|léta)\b)",
+        lambda m: m.group(1) + "á",
+        auto_safe=False,
+    ))
+    # "Vaší návštěvu" → "Vaši": a feminine noun in -u is always the accusative
+    D.append(_det(
+        "pady_zajmen", "warning", "4. pád – Vaši, naši, svoji (Vaši návštěvu)",
+        rf"\b(vaší|naší|svojí|tvojí|mojí)(?=[ \u00a0][{LO}]{{2,}}(?<!o)u\b)",
+        lambda m: m.group(1)[:-1] + _keep_case(m.group(1)[-1], "i"),
+        flags=re.IGNORECASE,
+        auto_safe=False,
+        priority=1,
+    ))
+
     # 40. The same word twice in a row on one line: "do do", "vám vám".
     # Excludes words that are correctly doubled (je je třeba, se se sestrou, tak tak).
     _doubled_ok = {"je", "se", "to", "tak", "už", "jen", "ještě", "dál", "dále", "pomalu",
@@ -1077,6 +1218,38 @@ def make_detectors() -> List[Detector]:
         "carky", "warning", "Čárka před vedlejší větou (který, že, aby, protože, pokud, když…)",
         rf"\b([A-Za-zÁ-Žá-ž]+)(?=[ \u00a0]({_CONJ})\b)",
         _comma_before,
+        auto_safe=False,
+        priority=1,
+    ))
+    # "Dům ve kterém bydlím": the comma goes before the preposition
+    D.append(_det(
+        "carky", "warning", "Čárka před vedlejší větou (ve kterém, o které, s nímž…)",
+        rf"\b([A-Za-zÁ-Žá-ž]+)(?=[ \u00a0](?:{'|'.join(sorted(_PREPS, key=len, reverse=True))})[ \u00a0]"
+        r"(?:kter(?:ého|ém|ému|ou|ých|ým|ými|é|ý)|n[ěí]mž|níž|nichž|nimiž|něhož|jehož)\b)",
+        lambda m: m.group(0) if m.group(1).lower() in _NO_COMMA_BEFORE | _PREPS
+        or re.search(r",[ \u00a0]*(?:\w+[ \u00a0]+){0,2}$", m.string[max(0, m.start() - 40):m.start()])
+        else m.group(1) + ",",
+        auto_safe=False,
+        priority=1,
+    ))
+    # "Nevím kdy přijde": a question word after a verb of knowing or asking
+    D.append(_det(
+        "carky", "warning", "Čárka před vedlejší větou (nevím, kdy…)",
+        r"\b((?:nevím|nevíme|nevíte|víte|víme|netuším|netušíme|nechápu|nerozumím|rozhodněte|zjistěte|zjistíme"
+        r"|zeptej(?:te)?[ \u00a0]se|řekn(?:i|ěte)(?:[ \u00a0](?:mi|nám))?|napiš(?:te)?(?:[ \u00a0](?:mi|nám))?"
+        r"|dej(?:te)?[ \u00a0](?:mi|nám)[ \u00a0](?:prosím[ \u00a0])?vědět)(?:[ \u00a0]prosím)?)"
+        r"(?=[ \u00a0](?:kdo|koho|komu|co|čeho|kde|kdy|kam|odkud|jak|proč|kolik|čí)[ \u00a0]\w)",
+        lambda m: m.group(1) + ",",
+        flags=re.IGNORECASE,
+        auto_safe=False,
+        priority=1,
+    ))
+    # "nemocný a proto nepřišel"; "nejen cena ale i kvalita"; "drahé avšak kvalitní"
+    D.append(_det(
+        "carky", "warning", "Čárka v poměru důsledkovém a odporovacím (, a proto; , avšak; nejen…, ale i)",
+        r"\b([A-Za-zÁ-Žá-ž]+)(?=[ \u00a0](?:a[ \u00a0](?:proto|přesto|tudíž)|avšak|nýbrž|neboť)[ \u00a0](?!že\b))"
+        r"|(?<=\b[Nn]ejen )([^,.;:\n–]{1,60}?)(?=[ \u00a0]ale[ \u00a0](?:i|také|rovněž|dokonce)\b)",
+        lambda m: m.group(0) if (m.group(1) or "").lower() in _NO_COMMA_BEFORE else m.group(0) + ",",
         auto_safe=False,
         priority=1,
     ))
@@ -1270,6 +1443,15 @@ def scan(text: str, min_severity: str = "info") -> List[Finding]:
     return findings
 
 
+def scan_spelling(text: str) -> List[Tuple[int, str]]:
+    """(offset, word) the dictionary does not know, outside code, links and front-matter data."""
+    parts, end = [], 0
+    for a, b in build_skip_mask(text):
+        parts += [text[end:a], re.sub(r"[^\n]", " ", text[a:b])]
+        end = b
+    return spell.unknown_words("".join(parts) + text[end:])
+
+
 def summarise(findings: List[Finding]) -> dict:
     by_sev = {"error": 0, "warning": 0, "info": 0}
     by_cat: dict = {}
@@ -1304,20 +1486,6 @@ def render_ai(findings: List[Finding], summary: dict) -> str:
         where = ", ".join(str(f.line) for f in fs[:6]) + (", …" if len(fs) > 6 else "")
         times = f" ×{len(fs)}" if len(fs) > 1 else ""
         lines.append(f"{icon} [ř. {where}] {rule}{times}: `{_vis(fs[0].found)}` → {fs[0].suggested}")
-    return "\n".join(lines) + "\n"
-
-
-def render_text(findings: List[Finding]) -> str:
-    if not findings:
-        return "Žádné nálezy.\n"
-    lines = [f"Nalezeno {len(findings)} potenciálních chyb:\n"]
-    sev_icon = {"error": "🔴", "warning": "🟡", "info": "🔵"}
-    for f in findings:
-        icon = sev_icon.get(f.severity, "·")
-        lines.append(
-            f"{icon} [ř. {f.line}:{f.col}] {f.category}: "
-            f"`{_vis(f.found)}` → `{_vis(f.suggested)}`  ({f.rule})"
-        )
     return "\n".join(lines) + "\n"
 
 
@@ -1368,31 +1536,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         text = args.text or ""
 
-    findings = scan(text, min_severity=args.min_severity)
-
+    import apply_fixes  # type: ignore  # lazy: apply_fixes imports this module too
+    editlist, unknown = apply_fixes.scan_text(text, args.min_severity)
     if args.edits_out:
-        here = os.path.dirname(os.path.abspath(__file__))
-        if here not in sys.path:
-            sys.path.insert(0, here)
-        import apply_fixes  # type: ignore  # lazy: apply_fixes imports this module too
-        editlist = apply_fixes.editlist_from_findings([f.to_dict() for f in findings])
         with open(args.edits_out, "w", encoding="utf-8") as fh:
             json.dump(editlist, fh, ensure_ascii=False, indent=2)
             fh.write("\n")
-        n, r = len(editlist["edits"]), len(editlist["review"])
-        sys.stderr.write(f"Opravný seznam: {args.edits_out} ({n} "
-                         f"{apply_fixes.cz_plural(n, 'oprava', 'opravy', 'oprav')}, {r} k posouzení)\n")
-        # numbered as apply_fixes.py --accept-review counts them
-        for i, it in enumerate(editlist["review"], 1):
-            o = it["offset"]
-            ctx = text[max(0, o - 20):o + len(it["find"]) + 20].replace("\n", " ")
-            sys.stderr.write(f"  {i}. [ř. {it.get('line', '?')}] {it['category']}: "
-                             f"`{_vis(it['find'])}` → `{_vis(it['replace'])}`   …{ctx}…\n")
 
     ai, ai_summary = ([], {}) if args.no_ai else scan_ai(
         text, markdown=bool(args.file and args.file.lower().endswith((".md", ".markdown"))))
 
     if args.json:
+        findings = scan(text, min_severity=args.min_severity)
         out = {
             "findings": [f.to_dict() for f in findings],
             "stats": summarise(findings),
@@ -1402,7 +1557,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         json.dump(out, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
     else:
-        sys.stdout.write(render_text(findings) + render_ai(ai, ai_summary))
+        sys.stdout.write(apply_fixes.render_scan(editlist, unknown, lambda it: text) + render_ai(ai, ai_summary))
 
     return 0
 

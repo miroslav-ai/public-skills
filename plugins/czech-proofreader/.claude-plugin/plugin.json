@@ -1,6 +1,6 @@
 {
   "name": "czech-proofreader",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Korektura českého textu – pravopis, gramatika a typografie podle PČP, IJP a ČSN 01 6910 i obraty jako z AI; u .docx sledované změny. Použij, když uživatel dá konkrétní český text (v chatu nebo v souboru) a chce ho zkontrolovat: „zkontroluj“, „korektura“, „oprav chyby“, „pravopis“, „čárky“, „nezní to jako AI?“, „proofread this Czech text“. Korekturu .docx dělej tímto skillem, ne skillem docx. Nepoužívej pro obecné dotazy na češtinu bez textu, jiný jazyk, fact-checking ani přepis stylu.",
   "author": {
     "name": "AgiLawyer"

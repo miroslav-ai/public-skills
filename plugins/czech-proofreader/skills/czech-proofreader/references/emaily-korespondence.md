@@ -32,18 +32,19 @@ Soustředí se na oslovení, pozdravy, vokativ, podpis a strukturu zprávy.
 | `pan doktor` | `pane doktore` |
 | `pan inženýr` | `pane inženýre` |
 | `paní Nováková` | `paní Nováková` (vokativ = nominativ u rodu žen.) |
-| `kolega Pokorný` | `kolego Pokorný` (jméno za titulem v nominativu) |
+| `kolega Novák` | `kolego Nováku` (skloňuje se i příjmení; *kolego Pokorný* má stejný tvar) |
+| `paní ředitelka` | `paní ředitelko` |
 | `slečna Svobodová` | `slečno Svobodová` |
 
-**Cizí jména** – často nesklonná:
+**Cizí jména** – na souhlásku se skloňují (IJP), na samohlásku mají 5. pád stejný:
 
-| Cizí jméno (zachovat) | Vokativ |
+| Cizí jméno | Vokativ |
 |-----------------------|---------|
-| `pan Smith` | `pane Smith` (nesklonné) |
-| `pan Hugo` | `pane Hugo` (na -o nesklonné) |
-| `pan Lee` | `pane Lee` (jednoslabičné nesklonné) |
-| `pan Goethe` | `pane Goethe` (na -e nesklonné) |
-| `pan Verdi` | `pane Verdi` (na -i nesklonné) |
+| `pan Smith`, `pan Brown` | `pane Smithe` (i `Smithi`), `pane Browne` – nesklonné `pane Smith` hlas jako 🟡 |
+| `pan Hugo` | `pane Hugo` |
+| `pan Lee` | `pane Lee` |
+| `pan Goethe` | `pane Goethe` |
+| `pan Verdi` | `pane Verdi` |
 
 **Pre-scan** kategorie `vokativ`:
 - Severita: **warning**.
@@ -56,7 +57,7 @@ Soustředí se na oslovení, pozdravy, vokativ, podpis a strukturu zprávy.
 |----------|---------|
 | `Vážený pane řediteli` | (pán + funkce v 5. pádu) |
 | `Vážený pane doktore` | (pán + titul lékaře/akademika) |
-| `Vážený pane Mgr. Nováku` | (titul + příjmení v 5. pádu) – mírně nadbytečné |
+| `Vážený pane magistře` | (titul se v oslovení vypisuje; `pane Mgr. Nováku` raději ne) |
 | `Vážený pane advokáte` | (funkce v 5. pádu) |
 | `Vážená paní soudkyně` | |
 | `Vážený pane předsedo` | (od „předseda“ vokativ „předsedo“) |
@@ -129,8 +130,7 @@ Přílohy:                                         [pokud jsou]
 | `S úctou.` | `S úctou` |
 | `Na shledanou.` | `Na shledanou` (na konci e-mailu místo „S pozdravem“) |
 
-**Důvod:** pozdrav je oslovení, ne věta. Tečka by ukončila něco, co
-gramaticky není věta.
+Ani čárka: *S pozdravem* a na dalším řádku jméno.
 
 **Časté pozdravy:**
 
@@ -343,7 +343,7 @@ neprofesionálně.
 
 ### Špatný oddělovač u částek
 
-- `1000Kč` → `1 000 Kč` (NBSP + NBSP).
+- `1000Kč` → `1 000 Kč` (mezera v tisících i před Kč).
 - `1,000Kč` → `1 000 Kč`.
 
 ### Datum v anglickém pořadí

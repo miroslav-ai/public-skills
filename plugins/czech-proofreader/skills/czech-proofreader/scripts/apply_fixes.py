@@ -25,9 +25,10 @@ Auto-safety:
     plain text). They're listed in the report for the user to review.
 
 Edit lists (the workflow in SKILL.md):
-    python3 regex_scan.py --file in.md --min-severity warning --edits-out edits.json
-    python3 apply_fixes.py --input in.md --edits edits.json --edits moje.json \\
-        --output in_opraveno.md --changes
+    python3 regex_scan.py --file in.md --min-severity warning
+    python3 apply_fixes.py --input in.md --scan --accept-review 1,3 --edits - \\
+        --output in_opraveno.md < moje.json
+    (--scan runs the same pre-scan again; --edits-out and --edits FILE do it through a file)
 
     An edit list is {"edits": [...], "review": [...]} (or a bare list of
     edits). Only "edits" are applied; "review" items only when accepted with
@@ -36,7 +37,8 @@ Edit lists (the workflow in SKILL.md):
     stops with an error and nothing is written). Each edit is
     {"find", "replace", "reason"} and may pin its place with "offset" (from the pre-scan), "line" or "nth".
     "␣" in find/replace means a non-breaking space. Skipped items are
-    printed with the reason.
+    printed with the reason. Your own edit beats an overlapping pre-scan edit;
+    own "replace" equal to "find" keeps that place as it is.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ import difflib
 import json
 import os
 import sys
+from collections import Counter
 from typing import List, Set, Dict, Any
 
 # Categories never auto-applied to plain text (heuristic / ambiguous)
@@ -171,6 +174,63 @@ def editlist_from_findings(findings: List[Dict[str, Any]], where: Dict[str, Any]
     return out
 
 
+def add_spelling(editlist: Dict[str, list], text: str, where=None) -> List[Dict[str, Any]]:
+    """Misspelled words with one clear correction go to "review"; returns the other unknown words.
+
+    where(offset) gives the place, {"line": n} by default.
+    """
+    import regex_scan  # type: ignore
+    import spell  # type: ignore
+    where = where or (lambda o: {"line": text.count("\n", 0, o) + 1})
+    taken = {x for it in editlist["edits"] + editlist["review"]
+             if it["replace"].rstrip(",") != it["find"]         # a missing comma does not fix the word
+             for x in range(it["offset"], it["offset"] + len(it["find"]))}
+    unknown = []
+    spelled = regex_scan.scan_spelling(text)
+    times = Counter(word for _, word in spelled)
+    for offset, word in spelled:
+        if not taken.isdisjoint(range(offset, offset + len(word))):
+            continue
+        near = spell.suggest(word)
+        item = {"find": word, "offset": offset, "category": "preklep", "severity": "warning",
+                "reason": "Slovník slovo nezná", **where(offset)}
+        if len(near) == 1 and times[word] < 4:              # more often: a term, not a typo
+            editlist["review"].append({**item, "replace": near[0]})
+        else:
+            unknown.append({**item, "replace": " / ".join(near)})
+    editlist["review"].sort(key=lambda it: it["offset"])
+    return unknown
+
+
+def scan_text(text: str, min_severity: str = "warning"):
+    """Edit list of a text and the unknown words outside it."""
+    editlist = editlist_from_findings(run_regex_scan(text, min_severity))
+    return editlist, add_spelling(editlist, text)
+
+
+def render_scan(editlist: Dict[str, list], unknown: List[Dict[str, Any]], text_of) -> str:
+    """What is fixed by itself, what to judge (numbered as --accept-review counts it), unknown words.
+
+    text_of(item) is the text that item["offset"] points into.
+    """
+    def line(mark, it, arrow=" → "):
+        text, o = text_of(it).replace("\n", " "), it["offset"]
+        place = it.get("p") or f"ř. {it['line']}"
+        change = f"`{it['find']}`" + (f"{arrow}`{it['replace']}`" if it["replace"] or arrow == " → " else "")
+        return f"  {mark} [{place}] {change}   …{text[max(0, o - 20):o + len(it['find']) + 20]}…\n"
+    out = ""
+    if editlist["edits"]:
+        out += f"Opraví se samo ({len(editlist['edits'])}):\n" + "".join(line("-", it) for it in editlist["edits"])
+    if editlist["review"]:
+        out += "K posouzení (přijmi čísly):\n" + "".join(
+            line(f"{n}.", it) for n, it in enumerate(editlist["review"], 1))
+    once = {it["find"].lower(): it for it in reversed(unknown)}
+    if once:
+        out += "Slovník nezná (překlep, nebo jméno či odborné slovo):\n" + "".join(
+            line("?", it, " → nejspíš ") for it in list(reversed(once.values()))[:60])
+    return (out or "Žádné nálezy.\n").replace(NBSP, NBSP_MARK)
+
+
 def review_numbers(spec: str, count: int) -> List[int]:
     """1-based review numbers from "all" or "1,3,4"; ValueError if any is unknown."""
     if spec.strip().lower() == "all":
@@ -187,8 +247,16 @@ def review_numbers(spec: str, count: int) -> List[int]:
     return sorted(set(nums))
 
 
-def load_edit_files(paths: List[str], accept_review: str = None):
-    """Return (edits, comments) from edit-list files.
+def read_list(path: str) -> str:
+    """Edit list as text; "-" is standard input."""
+    if path == "-":
+        return sys.stdin.buffer.read().decode("utf-8")
+    with open(path, "r", encoding="utf-8") as fh:
+        return fh.read()
+
+
+def load_edit_files(paths: List[str], accept_review: str = None, scanned: Dict[str, list] = None):
+    """Return (edits, comments) from edit-list files, after the pre-scan list if there is one.
 
     "review" items are applied only when accepted: accept_review is "all" or
     "1,3,4", numbering review items across the files in the order given, then
@@ -205,9 +273,8 @@ def load_edit_files(paths: List[str], accept_review: str = None):
                              f'a textové "{field}": {item!r}')
         return item
 
-    for path in paths:
-        with open(path, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
+    for path in ([] if scanned is None else [None]) + list(paths):
+        data = scanned if path is None else json.loads(read_list(path))
         if isinstance(data, list):
             data = {"edits": data}
         for key, bucket, field in (("edits", edits, "replace"), ("comments", comments, "text")):
@@ -308,17 +375,18 @@ def plan_edits(text: str, items: List[Dict[str, Any]], nbsp_as_mark: bool = Fals
         resolved.append((start, start + len(find), repl, item))
     ops = []
     for start, end, repl, item in sorted(resolved, key=lambda r: (r[0], r[1])):
+        if ops and start < ops[-1]["end"] and "offset" in ops[-1]["item"] and "offset" not in item:
+            ops.pop()
         if ops and start < ops[-1]["end"]:
+            if "offset" in item and "offset" not in ops[-1]["item"]:
+                continue                                    # own edit wins over the pre-scan
             same = (start, end, repl) == (ops[-1]["start"], ops[-1]["end"], ops[-1]["repl"])
             skipped.append((item, "duplicitní položka" if same else "překrývá se s jinou opravou"))
             continue
         i, j, new = minimal_change(text[start:end], repl)
-        if i == j and not new:
-            skipped.append((item, "beze změny (find = replace)"))
-            continue
         ops.append({"start": start, "end": end, "repl": repl, "a": start + i, "b": start + j,
-                    "new": new, "item": item})
-    return ops, skipped
+                    "new": new, "item": item})      # no change = a guard, it only keeps its place
+    return [op for op in ops if op["new"] or op["a"] != op["b"]], skipped
 
 
 def apply_ops(text: str, ops: List[Dict[str, Any]]) -> str:
@@ -354,7 +422,8 @@ def run_edit_lists(args) -> int:
     with open(args.input, "r", encoding="utf-8") as fh:
         original = fh.read()
     try:
-        edits, comments = load_edit_files(args.edits, args.accept_review)
+        edits, comments = load_edit_files(args.edits, args.accept_review,
+                                          scan_text(original, args.only)[0] if args.scan else None)
     except (OSError, ValueError) as e:
         print(e, file=sys.stderr)
         return 2
@@ -377,6 +446,8 @@ def run_edit_lists(args) -> int:
             sys.stdout.write("\n")
         sys.stdout.write(text)
     print_skipped(skipped, lambda item: f"ř. {item['line']}: " if "line" in item else "")
+    if args.scan and args.output:
+        print("\nZbývá v opraveném souboru:\n" + render_scan(*scan_text(text, args.only), lambda it: text), end="")
     return 0
 
 
@@ -385,7 +456,7 @@ def main(argv=None) -> int:
     ap.add_argument("--input", required=True, help="Input .txt/.md file")
     ap.add_argument("--fixes", help="JSON file with findings (skip if --iterate uses internal scan)")
     ap.add_argument("--output", help="Output file (omit for stdout / use with --diff)")
-    ap.add_argument("--only", choices=["info", "warning", "error"], default="warning")
+    ap.add_argument("--only", "--min-severity", choices=["info", "warning", "error"], default="warning")
     ap.add_argument("--exclude", action="append", default=[],
                     help="Category to skip (repeatable)")
     ap.add_argument("--include-unsafe", action="store_true",
@@ -396,7 +467,9 @@ def main(argv=None) -> int:
     ap.add_argument("--markdown-diff", action="store_true", help="Print markdown diff table")
     ap.add_argument("--report", action="store_true", help="Print summary after apply")
     ap.add_argument("--edits", action="append", default=[],
-                    help="Edit-list JSON to apply (repeatable); replaces --fixes/--iterate")
+                    help="Edit-list JSON to apply, \"-\" for stdin (repeatable); replaces --fixes/--iterate")
+    ap.add_argument("--scan", action="store_true",
+                    help="Edit-list mode with the pre-scan as the first list; prints what is left in --output")
     ap.add_argument("--changes", action="store_true",
                     help="With --edits: print a table of the changes made")
     ap.add_argument("--accept-review", metavar="SPEC",
@@ -404,7 +477,7 @@ def main(argv=None) -> int:
                          "(numbered across the --edits files in the order given, then in file order)")
     args = ap.parse_args(argv)
 
-    if args.edits:
+    if args.edits or args.scan:
         return run_edit_lists(args)
 
     with open(args.input, "r", encoding="utf-8") as fh:

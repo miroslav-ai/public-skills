@@ -29,12 +29,11 @@ se přísudek řídí rodem a životností podmětu.
 ### Hierarchie u několikanásobného podmětu
 
 **Pravidlo:** Pokud je v podmětu **více členů s různým rodem/životností**,
-postupuje hierarchie:
+rozhoduje pořadí:
 
-```
-muž. životný  >  muž. neživotný  >  ženský  >  střední
-        -i               -y           -y         -a
-```
+1. aspoň jeden mužský životný → **-i**,
+2. jinak aspoň jeden mužský neživotný nebo ženský → **-y**,
+3. samé střední rody: všechny v množném čísle → **-a**, aspoň jeden v jednotném → **-y**.
 
 **Aplikace:**
 
@@ -45,11 +44,13 @@ muž. životný  >  muž. neživotný  >  ženský  >  střední
 | stroje a hosté | _Stroje a hosté přišl**i**._ (hosté = muž. živ.) |
 | stroje a auta | _Stroje a auta byl**y**._ (muž. neživ. + střední → muž. neživ. vítězí → -y) |
 | budovy a parky | _Budovy a parky stál**y**._ (žen. + muž. neživ. → -y v každém případě) |
+| auta a letadla | _Auta a letadla stál**a**._ (samé střední rody v mn. č.) |
+| auta a kolo | _Auta a jízdní kolo stál**y**._ (střední rody, jeden v j. č. → -y; neopravuj na -a) |
 | děti a rodiče | _Děti a rodiče přišl**i**._ (rodiče = muž. živ. vítězí) |
 
 ### Hraniční případy
 
-**Podmět typu „skupina“** (rod střední, plurálová významem):
+**Podmět označující skupinu** (rozhoduje rod a číslo slova, ne význam):
 - `Společnost rozhodla.` (jedn. č., rod žen.)
 - `Vedení rozhodlo.` (jedn. č., rod stř.)
 - `Lidé rozhodli.` (mn. č., muž. živ. – `-i`)
@@ -67,9 +68,8 @@ v podmětu** (spousta, polovina, sto), ne logickým významem (lidé).
 - `mužský životný` = osoba mužského rodu: _muž, host, advokát, soudce_.
 - `mužský neživotný` = neživá věc mužského rodu: _stůl, dům, stroj, zákon_.
 
-**Při náhodě:** `host`, `kolega`, `předseda`, `kníže`, `cizinec` – všichni
-muž. živ. (i když končí na -a, jsou skloňováni podle vzoru „host“ nebo
-„předseda“).
+`host`, `kolega`, `předseda`, `soudce`, `rodiče`, `lidé` jsou mužské životné,
+i když některé končí na -a nebo -e. `Děti` jsou v množném čísle ženské: _děti přišly_.
 
 ---
 
@@ -102,11 +102,11 @@ odděluje z obou stran.
 | _NOZ, **zákon č. 89/2012 Sb.**, platí od 1. 1. 2014._ |
 
 **Pozor na rozdíl:**
-- _Můj otec **Jan Novák** je advokát._ – bez čárek – pokud má víc otců, specifikace, který z nich. (Restriktivní.)
-- _Můj otec, **Jan Novák**, je advokát._ – s čárkami – implikuje, že má jen jednoho otce, jméno je doplňková informace. (Apozitivní.)
+- _Náš kolega **Jan Novák** přijde později._ – bez čárek: jméno určuje, o kterého kolegu jde (těsné spojení).
+- _Náš ředitel, **Jan Novák**, přijde později._ – s čárkami: jméno jen doplňuje, ředitel je jediný.
 
-V právním textu **typicky apozitivní** (s čárkami), protože jméno je
-dodatečná identifikace.
+Titul nebo funkce a jméno hned za ní je spojení těsné, bez čárky: _advokát Jan
+Novák, jednatel Petr Malý_. Když obojí dává smysl, čárky neměň.
 
 ### Vsuvka uvnitř vsuvky
 
@@ -132,7 +132,7 @@ Vnitřní vsuvka (`na základě naší smlouvy ze dne 1. 1. 2025`) se odděluje
 - ✓ _Pomohl jsem **klientovi**._
 - ✗ _Pomohl jsem **klienta**._
 
-### „informovat“ (3. pád u příjemce)
+### „informovat“ (4. pád: koho o čem) × „sdělit“ (3. pád: komu co)
 
 - ✓ _Informoval jsem **klienta** o stavu._
 - ✓ _Sdělil jsem **klientovi** stav._
@@ -293,14 +293,14 @@ nutné.
 | 0 (nula) | 2. pád: _nula klientů, nula procent_ |
 
 **Pozor:**
-- _21 klientů_ (číslo 21+ se v jednotce skloňuje jako 1, ale podstatné jméno v 2. pádu): _21 klientů_, _22 klientů_, _25 klientů_, _100 klientů_.
-- Ve většině moderních textů se i u `21–24` užívá množné číslo: `21 klientů` (technicky správně by mělo být `klient` v 1. pádu, ale moderní úzus to převálcoval).
+- U `21`, `22–24` a dalších (`31`, `42`…) je správně **2. pád mn. č.**: _21 klientů, 22 klientů_ (čte se _jedenadvacet, dvaadvacet klientů_). Přípustné je i _22 klienti_ (_dvacet dva klienti_). Ani jedno nehlas.
+- U desetinných čísel je 2. pád j. č.: _2,5 milionu, 1,3 procenta_.
 
 ### Sklonění čísla ve větě
 
-- ✓ _Mluvíme o **pěti klientech**._ (5. pád 5)
+- ✓ _Mluvíme o **pěti klientech**._ (6. pád)
 - ✗ _Mluvíme o **pět klientech**._
-- ✓ _Setkali jsme se **s dvěma klienty**._
+- ✓ _Setkali jsme se **se dvěma klienty**._
 - ✗ _Setkali jsme se **s dva klienti**._
 
 ---
@@ -311,7 +311,7 @@ nutné.
 
 | Přímá řeč | Nepřímá řeč (CZ) |
 |----------|------------------|
-| _„Přijdu zítra.“_ | _Řekl, že přijde zítra._ (přítomný čas v nepřímé) |
+| _„Přijdu zítra.“_ | _Řekl, že přijde zítra._ (budoucí čas zůstává) |
 | _„Včera jsem byl v Praze.“_ | _Řekl, že včera byl v Praze._ (minulý čas zůstává) |
 | _„Budu tam zítra.“_ | _Řekl, že tam bude zítra._ (budoucí čas zůstává) |
 
@@ -361,9 +361,10 @@ V právním textu **nominalizace tradiční**, ale ne všude. Pro klienty
 ### „avšak“, „nicméně“, „přesto“ – čárka před
 
 - ✓ _Souhlasil, **avšak** nepodepsal._
+- ✓ _Byl nemocný, **a proto** nepřišel. Přišli vyčerpaní, **a přesto** nadšení._
 - ✓ _Bylo to drahé, **nicméně** se to vyplatilo._
 
-### „jakož i“ – čárka před
+### „jakož i“ – čárka před, za ním ne (IJP)
 
 - ✓ _Klient, **jakož i** jeho zástupce, jsou přítomni._
 

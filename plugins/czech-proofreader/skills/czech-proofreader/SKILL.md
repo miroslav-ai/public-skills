@@ -7,311 +7,155 @@ compatibility: Skripty potřebují Python 3 a lxml (pip install python-docx).
 
 # Korektura českého textu
 
-Kombinuje **deterministický pre-scan** (regex: typografie a mechanické chyby,
-nikdy si nevymyslí pravidlo) s **tvojí sémantickou kontrolou** (i/y, shoda,
-čárky, pády, vokativ – tam je většina skutečných chyb). Kontroluješ tři roviny:
-typografii (ČSN 01 6910), pravopis a gramatiku.
-
-Dvě zásady, ze kterých vychází celý postup:
-
-- **Opravený soubor vzniká skriptem z opravného seznamu, ne přepsáním textu.**
-  Uživatel tak dostane přesně to, co je v reportu, nic navíc, a v .docx se
-  nerozbijí obrázky, odkazy, pole ani formátování.
-- **Korektura není přepis.** Stylistické návrhy uveď zvlášť jako volitelné;
-  do opraveného textu dávej jen opravy chyb.
-
-## Před začátkem
-
-Skripty spouštěj jako `"${CLAUDE_SKILL_DIR}/scripts/…"`. Pokud
-`${CLAUDE_SKILL_DIR}` není nahrazené cestou (mimo Claude Code), dosaď složku,
-ve které je tento SKILL.md. V příkazech z referencí dosaď za
-`${CLAUDE_SKILL_DIR}` tutéž cestu. Cesty `references/…` jsou vzhledem k ní. Skripty
-potřebují Python 3 a `lxml` (instaluje se s `python-docx`; chybí-li:
-`pip install python-docx`).
-
----
-
-## 0. Podle vstupu zvol cestu
-
-| Vstup | Výchozí výstup | Postup |
-|---|---|---|
-| Krátký text v chatu (e-mail, pár odstavců, do ~1 500 znaků) | report + opravený text v bloku kódu | oddíl 1 |
-| Delší text v chatu, `.txt`, `.md` | report; opravený soubor, pokud o něj uživatel žádá (jinak ho nabídni) | oddíl 2 |
-| `.docx` | report; na požádání opravený dokument se **sledovanými změnami** | oddíl 3 |
-| `.pdf` | text vytáhni skillem `pdf`, je-li k dispozici (jinak `pdftotext`); PDF opravit nejde – dej report a nabídni opravený text | oddíl 2 bez kroku 5 |
-| Víc souborů | `scripts/scan_batch.py SLOŽKA/` pro přehled, pak soubor po souboru | oddíl 2 / oddíl 3 |
-
-Originál uživatele nikdy neměň – pracuj na kopii a výsledek pojmenuj
+Oprav chyby v pravopisu, gramatice a typografii (ČSN 01 6910), každou nejmenší možnou
+změnou. **Korektura není přepis:** styl, volbu slov ani obsah neměň a nekomentuj, pokud
+o to uživatel nestojí. Jeho soubor nikdy nepřepisuj, výsledek ulož jako
 `<název>_opraveno.<přípona>`.
 
----
-
-## 1. Rychlá cesta – krátký text v chatu
-
-Stačí dvě volání nástroje: soubor zapiš heredocem v tomtéž příkazu, který
-spouští skript. Oddělovač v uvozovkách (`<<'KONEC_TEXTU'`) zaručí, že shell
-text nezmění – uvozovky ani apostrofy nevadí. Pracovní soubory patří do
-vlastní dočasné složky (scratchpad, je-li k dispozici; jinak ji vytvoř
-`mktemp`), ne do složky uživatele.
-
-1. **Uložení a pre-scan** jedním příkazem (text uživatele vlož beze změny):
-   ```bash
-   cd "$(mktemp -d "${TMPDIR:-/tmp}/korektura.XXXX")" && pwd
-   cat > vstup.txt <<'KONEC_TEXTU'
-   …text…
-   KONEC_TEXTU
-   python3 "${CLAUDE_SKILL_DIR}/scripts/regex_scan.py" --file vstup.txt --min-severity warning \
-       --edits-out edits.json
-   ```
-   Nejdřív vypíše očíslované položky k posouzení (s kontextem), pak nálezy
-   a blok „Stopy AI“ (oddíl 4, poslední odstavec).
-2. **Sémantická kontrola** podle oddílu 4 – tady najdeš většinu chyb. Pre-scan
-   chytí typografii, kondicionál, *mě/mně* po předložce, časté překlepy
-   (*vyjímka, zapoměl*) a část chybějících čárek před *že, který, aby,
-   protože…*, ale ne chybnou shodu přísudku, *i/y*, pád zájmena ani čárky
-   u vsuvek a přístavků.
-3. **Filtr** podle oddílu 5. Referenci otevři, jen když si u konkrétního nálezu
-   nejsi jistý/á – a stačí v ní vyhledat (grep) dané pravidlo, nemusíš ji
-   číst celou.
-4. **Opravy a opravený text** jedním příkazem. Do `moje.json` zapiš vlastní
-   nálezy (formát jako v oddílu 2, krok 4; `find` je text z originálu, ne už
-   opravený). Položky k posouzení, které jsou chyba, nepřepisuj – přijmi je
-   čísly z výpisu pre-scanu (`--accept-review 2,5`, nebo `all`):
-   ```bash
-   cd <složka vypsaná v kroku 1>
-   cat > moje.json <<'KONEC_JSON'
-   [{"find": "ženy přišli", "replace": "ženy přišly", "reason": "shoda přísudku s podmětem"}]
-   KONEC_JSON
-   python3 "${CLAUDE_SKILL_DIR}/scripts/apply_fixes.py" --input vstup.txt \
-       --edits edits.json --edits moje.json --accept-review <čísla z výpisu> --changes
-   ```
-   Vypíše tabulku oprav a pod ní opravený text. Nepřepisuj text ručně –
-   snadno by se do něj dostala změna, která v reportu není. Když pre-scan
-   nic nenašel a ty taky ne, tenhle krok vynech a napiš, že text je v pořádku.
-5. **Výstup** podle oddílu 6: souhrn, nálezy, opravený text v bloku kódu,
-   stopy AI, body k rozhodnutí.
-
-Nenačítej celé reference u krátkého textu „pro jistotu“ – jsou dlouhé a odpověď
-se tím jen zdrží.
-
----
-
-## 2. Soubor .txt / .md (nebo dlouhý text z chatu)
-
-1. Zkopíruj vstup do dočasné pracovní složky (jako v oddílu 1). Výsledek
-   `<název>_opraveno.<přípona>` pak ulož vedle originálu (Claude Code, Cowork),
-   na claude.ai do výstupní složky (`/mnt/user-data/outputs`).
-2. Pre-scan s opravným seznamem:
-   ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/regex_scan.py" --file <název>.md --min-severity warning \
-       --edits-out edits.json
-   ```
-   `edits.json` má dvě části: `"edits"` (mechanické opravy, které jsou
-   skoro vždy správně) a `"review"` (nálezy k posouzení: procenta, desetinná
-   tečka, vokativ, rozsah čísel, zdvojené slovo, chybějící čárka, dlouhá pomlčka…). Projdi i `"edits"` a položku,
-   která v kontextu nesedí (citace, cizojazyčná pasáž, identifikátor),
-   z `edits.json` smaž.
-3. Přečti celý text a proveď sémantickou kontrolu (oddíl 4); v referenci pro
-   daný typ textu (tabulka na konci) vyhledej (grep) pravidla pro to, co
-   v textu je – celou ji čti jen u dlouhého dokumentu daného typu. YAML front
-   matter: `title` a `description` čte uživatel, zkontroluj je; klíče, slug,
-   data a cesty neměň.
-4. **Vlastní opravný seznam** zapiš do druhého souboru, např. `moje.json`
-   (do `edits.json` vlastní nálezy nepiš, jen z něj mažeš nevhodné položky):
-   - položky z `"review"`, které jsou chyba, přijmi v kroku 5 čísly
-     (`--accept-review 2,5`, čísla vypsal pre-scan); jen položku s jiným
-     `"replace"` zkopíruj do `moje.json` a uprav,
-   - přidej vlastní nálezy: `{"find": "ženy přišli pozdě", "replace": "ženy přišly pozdě", "reason": "shoda přísudku s podmětem ženského rodu"}`.
-     `find` musí být v textu jednoznačný – přidej pár slov kontextu, nebo
-     `"line": N` (číslo řádku), případně `"nth": N`. Položky z pre-scanu
-     nesou `"offset"` (pozice znaku od začátku textu) – ten neměň.
-5. Aplikuj a zkontroluj:
-   ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/apply_fixes.py" --input <název>.md \
-       --edits edits.json --edits moje.json --accept-review <čísla z výpisu> \
-       --output <název>_opraveno.md --changes
-   python3 "${CLAUDE_SKILL_DIR}/scripts/regex_scan.py" --file <název>_opraveno.md --min-severity warning --no-ai
-   ```
-   `--changes` vypíše tabulku provedených oprav (podklad pro report). Skript
-   vypíše i přeskočené položky s důvodem (nenalezeno, nejednoznačné,
-   překryv) – vyřeš je, neignoruj. Druhý scan má ukázat jen to, co jsi
-   vědomě ponechal/a.
-
----
-
-## 3. Soubor .docx – sledované změny
-
-Načti `references/docx-sledovane-zmeny.md` a postupuj podle něj: výpis
-odstavců, pre-scan, sémantická kontrola, vlastní opravný seznam a `apply`
-se sledovanými změnami (čistá kopie jen na požádání). Na korekturu .docx
-používej `scripts/docx_redline.py`, ne obecný skill `docx`: ten neumí
-pre-scan ani kontrolu integrity dokumentu.
-
----
-
-## 4. Sémantická kontrola – co regex neumí
-
-**Typografie:** tečka za nadpisem, konzistence v celém dokumentu (formát data
-a času, Vy/vy, pomlčky, zvýrazňování), `×` místo `x` u násobení, `−` pro
-minus. Poměr a měřítko s mezerami (`1 : 50 000`, `2 : 3`), skóre a čas bez
-mezer (`2:1`, `23:59`). Celé částky `2 000 Kč`; `,-` se spojovníkem je chyba,
-`,–` s pomlčkou jen zastaralý zápis (nanejvýš 🔵).
-
-**Pravopis:** i/y po obojetných souhláskách (vč. *f*: *fyzika*), mě/mně
-(3. a 6. pád jen *mně*: *o mně*), předpony s-/z-/vz-, bě/bje, vě/vje,
-zdvojené souhlásky, přejatá slova, zaměňovaná slova (tip/typ).
-
-**Gramatika:**
-- shoda přísudku s podmětem (*ženy přišly*, *města stála*, *děti šly*), u několikanásobného podmětu podle hierarchie rodů,
-- čárky: vedlejší věty z obou stran (i před *kdo, co, který, že, aby*),
-  vsuvky a přístavky, poměr odporovací a důsledkový před *a*,
-- pády zájmen a přívlastků (*přijměte Vaši nabídku* – 4. p. × *o Vaší
-  nabídce* – 6. p.),
-- vokativ v oslovení (*pane Nováku*); u jasně českého příjmení je
-  nominativ chyba, u cizího jména jen upozornění,
-- velká písmena (funkce malým, oficiální názvy velkým; *občanský zákoník*
-  malým),
-- kondicionál (*bychom, byste, abychom, kdybychom*),
-- slovosled příklonek: *se, si, mi, ti, ho, jsem, bych…* stojí na druhém
-  místě ve větě (*že se termín posouvá*, ne *že termín se posouvá*).
-
-**Podle typu dokumentu** dopiš kontrolu z odpovídající reference (tabulka
-níže) – u smlouvy např. § odkazy, Sb., sp. zn., označení stran. U krátkého
-textu z chatu v referenci jen vyhledej (grep) konkrétní pravidlo.
-
-**Stopy AI:** obraty, které čtenáři připisují strojově psanému textu
-(„Pojďme se ponořit“, „hraje klíčovou roli“, dlouhá pomlčka „ — “, „Doufám,
-že vám to pomůže“). Pre-scan (i `docx_redline.py scan`) je vypíše zvlášť
-s verdiktem. Nejsou to chyby: do opraveného textu je nedávej, uveď je ve
-výstupu zvlášť a nabídni úpravu. Výjimka je dlouhá pomlčka s mezerami: ta je
-i mezi položkami k posouzení jako typografie (`pomlcka`, „ – “) – přijmi ji,
-pokud nejde o dialog nebo záměrný styl.
-Čeho si všimni sám/sama (stejnorodé odstavce, shrnutí na konci každého,
-nic konkrétního) a jak to podat: `references/ai-stopy.md`.
-
----
-
-## 5. Nejčastější falešné poplachy – nehlas je
-
-- čísla článků, bodů a kapitol (`čl. 3.2`, `2.1` na začátku odstavce),
-  verze (`Python 3.14`), IP adresy, ISBN, telefonní čísla, čísla jednací
-  (formát určuje úřad – neměň ho),
-- čas `9.30` i `9:30` je správně – hlas jen nekonzistenci v dokumentu,
-- čísla domů a označení budov (`Korunní 15B`, `budova C2`),
-- přípustné varianty: *jakýkoli/jakýkoliv*, *mohou/můžou* (hovorové, ne chyba),
-  *e-mail/email*, *Vy/vy* (obojí správně; *Vy* je v dopise zdvořilejší –
-  hlas jen nekonzistenci, jednotné malé *vy* v obchodním dopise nanejvýš
-  jako 🔵 tip), *20% sleva*
-  (přídavné jméno) vs. *20 % zákazníků*,
-- *Ahoj Petře* (čárka po jednoslovném pozdravu je volitelná) – na rozdíl
-  od *Dobrý den, pane Nováku* (povinná),
-- čárka před spojkou za vytýkacím slovem nebo v ustáleném spojení (*přišel,
-  právě když…*, *i když*, *jen pokud*, *místo aby*, *ne že by*, *samozřejmě
-  že*) a *který* jako určení, ne vedlejší věta (*kdo kterou práci dělá*),
-- citace, přímá řeč, cizojazyčné pasáže, kód, URL, e-maily,
-- stylistika (pasivum, dlouhá souvětí) – není chyba; nanejvýš volitelný tip.
-
-Celý seznam s rozhodovacím stromem je v `references/anti-false-positive.md` –
-přečti ho u dokumentů delších než asi strana nebo když si u nálezu nejsi
-jistý/á. Když nevíš, zda jde o záměr (cizí jméno, citace, identifikátor),
-zeptej se nebo nález uveď jako 🟡 s otázkou – nikdy ho neopravuj potichu.
-
----
-
-## 6. Výstup
-
-1. **Souhrn** (1–3 věty): kolik chyb a jakých (typografie / pravopis /
-   gramatika), co je nejdůležitější opravit.
-2. **Nálezy** – u 4 a více tabulka seřazená podle pořadí v textu, u 1–3 stačí věty:
-
-   | Kde | Závažnost | Kategorie | Nalezeno | Správně | Pravidlo |
-   |---:|:---:|---|---|---|---|
-   | 3 | 🔴 | gramatika | `výsledky které` | `výsledky, které` | Čárka před vedlejší větou |
-   | 5 | 🟡 | vokativ | `pane Smith` | `pane Smithe` | Cizí jméno – oprav, jen pokud ho chceš skloňovat |
-
-   🔴 jistá chyba · 🟡 pravděpodobná chyba nebo věc k rozhodnutí · 🔵 doporučení.
-   **Bez emoji** (když je prostředí nepovoluje) piš *Chyba / Ověřit / Tip*.
-   Závažnost určuješ ty podle toho, jak jistá chyba je v tomto textu –
-   „warning“ z pre-scanu znamená jen, že regex nevidí kontext (vokativ
-   u jasně českého příjmení je 🔴, u cizího 🟡).
-   **Kde:** u krátkého textu v chatu piš místo čísla řádku „oslovení“,
-   „1. odstavec“, „závěr“; u .docx číslování dokumentu („čl. 3“, „bod 4.2“,
-   „nadpis čl. 5“) – pozor, „odst.“ má ve smlouvě právní význam, takže pro
-   `document:10` piš raději „10. odstavec dokumentu“. U 30+ nálezů přidej přehled po kategoriích.
-3. **Opravený text** (text z chatu): v bloku kódu, aby šel zkopírovat. Obsahuje
-   opravy z tabulky; u 🟡 položek použij doporučenou variantu (u cizího jména
-   jí může být i ponechání beze změny) a v bodu 5 napiš, co jsi zvolil/a.
-   🔵 tipy ani stopy AI do něj nedávej.
-4. **Stopy AI** (jen když je pre-scan nebo čtení našlo): věta s verdiktem,
-   tabulka *Kde · Obrat · Návrh*, nabídka úpravy. Nepiš, že text napsala AI.
-5. **K rozhodnutí:** 🟡 položky s jasnou volbou („pokud jde o cizí jméno,
-   ponech; jinak *Smithe*“).
-6. **Postřehy k obsahu** (nepovinné, max. 2–3 body): věcné nesrovnalosti,
-   kterých sis všiml/a (chybějící IČO, datum v minulosti, odkaz na
-   neexistující přílohu). Neopravuj je – korektura je jazyková.
-7. **Soubory** předej nástrojem, kterým prostředí předává soubory uživateli,
-   a v chatu řekni, co v nich je (sledované změny / čistá kopie, počet oprav,
-   co zůstalo k rozhodnutí).
-
-**Přísnost.** Výchozí je `--min-severity warning` (bez tipů na nezlomitelné
-mezery). Chce-li uživatel přísnou nebo sazečskou kontrolu, použij `info`
-a nezlomitelné mezery zmiň; chce-li „jen hrubé chyby“, použij `error`
-a vynech 🔵.
-
----
-
-## Speciální situace
-
-- **Uživatel se ptá na pravidlo** u svého textu: odpověz s příklady; existuje-li
-  víc přípustných variant, uveď všechny.
-- **Čeština + angličtina:** české pasáže podle českých pravidel, anglické podle
-  anglických (uvozovky, desetinná tečka) – upozorni na rozdíl, neopravuj je
-  na české.
-- **Nejednoznačné případy:** uveď preferovanou variantu a že alternativa je
-  rovněž správná; za chybu ji neoznačuj.
-
----
-
-## Pravidla
-
-- Originál uživatele nikdy neměň; výsledek je `<název>_opraveno.<přípona>`.
-- Opravený text i soubor vzniká skriptem z opravného seznamu, nikdy ručním
-  přepsáním.
-- Korektura není přepis: stylistické návrhy jen zvlášť a volitelně.
-- Co je nejisté (cizí jméno, citace, identifikátor), neopravuj potichu:
-  zeptej se nebo to dej jako 🟡.
-- Do sledovaných změn nedávej nové nezlomitelné mezery.
-
-## Reference – načítej podle potřeby
-
-| Soubor | Kdy |
+| Vstup | Postup |
 |---|---|
-| `references/docx-sledovane-zmeny.md` | vstup je `.docx` (oddíl 3) |
-| `references/anti-false-positive.md` | dokumenty delší než ~1 strana; nejistý nález |
-| `references/pravidla.md` | typografie (ČSN 01 6910): mezery, uvozovky, pomlčky, čísla, data |
-| `references/pravopis-gramatika.md` | i/y, mě/mně, předpony, shoda, čárky, kondicionál, vokativ |
-| `references/gramatika-pokrocila.md` | delší texty se složitými souvětími: hierarchie rodů, vsuvky, vazby, svůj/jeho, anglické kalky |
-| `references/pravnicka-typografie.md` | smlouvy, podání, rozhodnutí: §, Sb., sp. zn., č. j., zkratky zákonů, označení stran |
-| `references/emaily-korespondence.md` | e-maily a dopisy: oslovení, pozdravy, podpis, struktura |
-| `references/web-marketing.md` | web, newsletter, sociální sítě: nadpisy, HTML entity, CTA |
-| `references/bibliografie-citace.md` | odborné texty: ČSN ISO 690, citace, seznam literatury |
-| `references/ai-stopy.md` | pre-scan hlásí „Stopy AI“; uživatel chce, aby text nepůsobil strojově |
+| text v chatu do asi 5 000 znaků | oddíl 1, bez skriptů |
+| `.txt`, `.md`; delší text z chatu (ulož ho do souboru přesně, jak je) | oddíl 2 |
+| `.docx` | oddíl 3, sledované změny |
+| `.pdf` | vytáhni text (skill `pdf`, jinak `pdftotext`); PDF opravit nejde, dej nálezy a nabídni opravený text |
+| víc souborů | `scripts/scan_batch.py SLOŽKA/` pro přehled, pak soubor po souboru |
 
-## Skripty
+## 1. Text v chatu
 
-| Skript | K čemu |
+Projdi text větu po větě podle oddílů 4 a 5 a rovnou odpověz podle oddílu 6. Nástroje,
+skripty ani pracovní soubory nepotřebuješ. Opravený text opiš přesně: liší se od
+originálu jen tím, co uvádíš v opravách.
+
+## 2. Soubor .txt nebo .md
+
+Stačí dvě volání. Opravy provádí skript, soubor sám nepřepisuj.
+
+1. ```bash
+   cat text.md; python3 "${CLAUDE_SKILL_DIR}/scripts/regex_scan.py" --file text.md --min-severity warning
+   ```
+   Skript vypíše, co opraví sám, očíslované položky k posouzení (i překlepy, které
+   nezná slovník) a neznámá slova. Shodu, pády, většinu čárek a záměny existujících
+   slov (*měly/měli, být/bít*) najdeš jen ty: čti každou větu, i titulek a popis v YAML
+   hlavičce (zbytek hlavičky neměň).
+2. Přijmi správné položky čísly a přidej vlastní nálezy; co opraví skript, neopisuj:
+   ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/apply_fixes.py" --input text.md --scan --accept-review 1,3 \
+       --edits - --output text_opraveno.md <<'KONEC'
+   [{"find": "ženy přišli", "replace": "ženy přišly"}]
+   KONEC
+   ```
+   `find` musí být v originálu jen jednou: přidej okolní slova, `"line": N` nebo
+   `"nth": N`. Tvoje položka má přednost před skriptem; `replace` stejné jako `find`
+   nechá místo beze změny (citace, identifikátor). Skript nakonec vypíše přeskočené
+   položky a co v opraveném souboru zbývá. Chybí-li něco, spusť příkaz znovu s doplněným
+   seznamem; jinou kontrolu nedělej.
+
+Dlouhý soubor čti po částech. Není-li složka zapisovatelná, ulož výsledek tam, kam
+prostředí dává výstupy (claude.ai: `/mnt/user-data/outputs`). `${CLAUDE_SKILL_DIR}` je
+složka s tímto SKILL.md.
+
+## 3. Soubor .docx
+
+Výsledek jsou sledované změny ve Wordu, čistá kopie (`--mode clean`) jen na požádání.
+Používej tento skript, ne skill `docx`. Potřebuje `lxml` (`pip install python-docx`).
+
+1. ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/docx_redline.py" scan smlouva.docx --text
+   ```
+2. ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/docx_redline.py" apply smlouva.docx --scan --accept-review 1,3 \
+       - -o smlouva_opraveno.docx <<'KONEC'
+   [{"p": "document:10", "find": "rozhodnutí které", "replace": "rozhodnutí, které"}]
+   KONEC
+   ```
+
+Platí totéž co v oddílu 2, jen místo `"line"` je `"p"` z výpisu. Skript ověří, že
+přijetím změn vznikne opravený text a odmítnutím originál, jinak soubor neuloží.
+Nezlomitelné mezery do změn nepřidávej. Komentáře, značky ve výpisu (`␣ ▣ ⇥ ↵ ⟦…⟧`)
+a dokument, který už změny obsahuje: `references/docx-sledovane-zmeny.md`.
+
+## 4. Co hledat
+
+**Gramatika**
+- shoda přísudku s podmětem i přes vloženou větu (*ženy, které čekaly*; *strany se
+  dohodly*; *práva vznikla*, ale *práva a povinnosti vznikly*; *vedení rozhodlo*);
+  několikanásobný podmět: s mužským životným *-i*, jinak *-y*; *-a* jen u samých
+  středních rodů v množném čísle (*auta a letadla stála*, ale *auta a jízdní kolo stály*),
+- čárky: vedlejší věta **z obou stran** (*Smlouva, kterou jsme podepsali, je neplatná*),
+  před *že, aby, který, jak, kdo, kdy*, před důsledkovým a odporovacím *a* (*a proto,
+  a přesto*), kolem vsuvky a přístavku; ne v *to ale nejde*,
+- pády: *za Vaši nabídku* × *o Vaší nabídce*; *dejte mi* × *zajímá mě*, 3. a 6. pád *mně*;
+  *viděl ji* × *dal jí*; *s sebou* (vzít) × *sebou* (trhnout),
+- oslovení 5. pádem včetně titulu a křestního jména (*pane doktore, Petře*); cizí příjmení
+  jen k rozhodnutí,
+- *bychom, byste, abychom, kdybyste*; *kdyby ses, aby sis*,
+- příklonka na druhém místě (*že se termín posouvá*).
+
+**Pravopis:** *i/y*, *s-/z-/vz-*, *bě/bje*, *mě/mně*, zdvojené souhlásky, *ú/ů*, délky,
+překlepy, záměny (*zhlédnout/shlédnout, tip/typ, proto/pro to*); velká písmena (*Krajský
+soud v Brně*, ale *občanský zákoník, jižní Čechy, pondělí, leden*, funkce malým).
+
+**Typografie:** `1. 1. 2027`; `12 500,50 Kč`, `2 000 Kč` (ne `,-`); `20 % zákazníků` ×
+`20% sleva`; „české uvozovky“; `9–17 hodin`, `2025–2027`, věta – vsuvka – věta; `§ 5`,
+`č. 89/2012 Sb.`; `10 kg`; mezera po interpunkci, ne před ní; bez tečky za nadpisem.
+V celém dokumentu stejně: formát data a času, *Vy/vy*, názvy.
+
+**Stopy AI** („Pojďme se ponořit“, „hraje klíčovou roli“, „V dnešní době“, „Nejde jen
+o…, ale o…“, „Výsledek?“, „Doufám, že vám to pomůže“, pomlčka „ — “) nejsou chyby: uveď
+je zvlášť. Ptá-li se uživatel právě na ně, načti `references/ai-stopy.md` a za přehled přidej
+druhou verzi textu bez nich, označenou jako návrh; opravený text i tak obsahuje jen opravy chyb.
+
+## 5. Co není chyba
+
+- čísla článků a kapitol (`čl. 3.2`), verze, IP adresy, ISBN, telefony, spisové značky
+  a čísla jednací: neměň je ani nekomentuj,
+- `9.30` i `9:30`, `Korunní 15B`,
+- *jakýkoli/jakýkoliv*, *mohou/můžou*, *e-mail/email*, *Vy/vy* (jen nejednotnost),
+- *Ahoj Petře* bez čárky (ale *Dobrý den, pane Nováku* s čárkou),
+- čárka před celou spojkou, ne uvnitř (*i když, jen pokud, místo aby, právě když*),
+- citace a přímá řeč včetně hovorových tvarů, cizojazyčné pasáže, kód, URL,
+- styl (trpný rod, dlouhá souvětí).
+
+Kde nevíš, zda jde o záměr (jméno, citace, identifikátor), neopravuj potichu a dej to
+k rozhodnutí. Nejistý nález ověř grepem v `references/anti-false-positive.md` nebo v tabulce níže.
+
+## 6. Odpověď
+
+Řiď se přáním: „jen opravený text“ je blok kódu a nejvýš jedna věta. Jinak v tomto
+pořadí, prázdné body vynech:
+
+1. **Jedna věta:** co v textu převažovalo. Počet oprav uváděj jen ze skriptu, sám je
+   nepočítej. Když text chyby nemá, řekni to a text neopakuj.
+2. **Opravený text** z chatu v bloku kódu, bez zvýraznění. U věcí k rozhodnutí v něm použij
+   variantu, kterou doporučuješ. Náhrady za stopy AI do něj nedávej. Text uložený
+   v souboru už do odpovědi nevypisuj.
+3. **Opravy:** každé pravidlo jednou, všechny jeho výskyty v jednom řádku:
+
+   | Opraveno | Proč |
+   |---|---|
+   | `výsledky, které`, `tvrdí, že` | čárka před vedlejší větou |
+   | `stoly zůstali` → `zůstaly`, `ženy čekali` → `čekaly` | shoda s podmětem |
+
+   U 1–3 oprav stačí věty. U dlouhého dokumentu přidej místo (`čl. 3`, `ř. 12`).
+4. **K rozhodnutí:** co je nejisté, co jsi zvolil/a a kdy to vrátit.
+5. **Stopy AI:** obrat a prostší náhrada, jako nabídka. Netvrď, že text psala AI.
+6. **K obsahu:** jen rozpor přímo v textu (den nesedí s datem, dva různé údaje), nejvýš dva.
+   Neopravuj ho. Právní ani jiné věcné rady nepřidávej.
+7. **Soubor** předej dřív, než napíšeš odpověď, a řekni, kolik oprav v něm je. Celý přehled
+   patří do poslední zprávy.
+
+„Jen hrubé chyby“: v obou voláních `--min-severity error`. Přísná sazečská kontrola:
+`info`, včetně nezlomitelných mezer.
+
+## Reference (jen když je potřeba; hledej v nich grepem)
+
+| Soubor `references/…` | Obsah |
 |---|---|
-| `scripts/regex_scan.py` | pre-scan textu (typografie, kondicionál, *mě/mně*, časté překlepy, část čárek) a stopy AI (`--no-ai` je vypne); `--edits-out` zapíše opravný seznam; `--list-categories` |
-| `scripts/apply_fixes.py` | aplikuje opravné seznamy na .txt/.md; `--accept-review 2,5` přijme položky k posouzení; `--changes` vypíše tabulku oprav |
-| `scripts/docx_redline.py` | .docx: `extract`, `scan`, `apply` (sledované změny nebo `--mode clean`, komentáře, kontrola integrity) |
-| `scripts/scan_batch.py` | přehled nálezů pro celou složku |
-
-## Zdroje pravidel
-
-- ČSN 01 6910:2014 – Úprava dokumentů zpracovaných textovými procesory
-- Pravidla českého pravopisu (Academia)
-- Internetová jazyková příručka ÚJČ AV ČR (prirucka.ujc.cas.cz)
-- Akademická příručka českého jazyka (Academia, 2014)
+| `pravopis-gramatika.md`, `gramatika-pokrocila.md` | pravopis, shoda, čárky; složitá souvětí, vazby, kalky |
+| `pravidla.md` | typografie podle ČSN 01 6910 |
+| `pravnicka-typografie.md` | smlouvy a podání: §, Sb., sp. zn., zkratky zákonů, označení stran |
+| `emaily-korespondence.md`, `web-marketing.md`, `bibliografie-citace.md` | dopisy; web a newslettery; citace a literatura |
+| `anti-false-positive.md`, `ai-stopy.md`, `docx-sledovane-zmeny.md` | falešné poplachy; stopy AI; .docx podrobně |
 
 ## Po práci
 

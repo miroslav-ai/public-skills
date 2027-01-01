@@ -58,22 +58,22 @@ osamělý znak, používáme nezlomitelnou mezeru.
 **Povinné použití:**
 - Za jednopísmennou předložkou nebo spojkou: `v`, `k`, `s`, `u`, `o`, `z`, `a`, `i`.
   - `k_obědu`, `v_Praze`, `s_panem`, `a_to`
-- Před číslem a jednotkou: `100_km`, `5_kg`, `2024_Kč`.
+- Mezi číslem a jednotkou: `100_km`, `5_kg`, `2024_Kč`.
 - Mezi dnem a měsícem: `1._ledna`, `15._3._2025`.
 - Před zkratkou a iniciálou: `prof._Novák`, `J._Novák`.
 - Uvnitř právní formy: `s._r._o.`, `a._s.`
 - Před `%` (čte-li se „procent“): `20_%`.
-- Před symbolem měny: `1000_Kč`, `€_1000` (v EN naopak).
+- Před symbolem měny: `1000_Kč`, `1000_€`.
 
 (_ = NBSP)
 
 **Doporučené použití:**
 - Před vlastním jménem po titulu: `Mgr._Jana_Nováková`.
 - Mezi řádem tisíců: `1_000_000_Kč`.
-- Před lomítkem v řadě čísel: `1/2_3/4`.
 
 **V plain textu** je NBSP neviditelné, takže pre-scan to označí jako 🔵 info.
-**V .docx** se NBSP renderuje jako pevný spoj → vždy oprav.
+**V .docx** ji jen zmiň jako 🔵 tip; do sledovaných změn nové nedávej
+(`docx-sledovane-zmeny.md`).
 
 ---
 
@@ -109,7 +109,7 @@ osamělý znak, používáme nezlomitelnou mezeru.
 
 **Mezerování:**
 - Na konci věty nebo po slově: `slovo…` (bez mezery před, bez tečky za).
-- V citaci jako _omissis_: `...slovo` (mezera před, bez mezery za).
+- Místo vynechaného slova s mezerou z obou stran: `„Smlouva … zaniká.“`
 - V dialogu jako trailing: `Možná… ale nevím.`
 
 Nikdy `...` se čtyřmi a více tečkami – pre-scan to opraví na jeden `…`.
@@ -120,8 +120,8 @@ Nikdy `...` se čtyřmi a více tečkami – pre-scan to opraví na jeden `…`.
 
 | Znak | Unicode | Použití |
 |------|---------|---------|
-| `-` (spojovník) | `U+002D` | složená slova: `česko-slovenský`, `e-mail`, `prof.-asistent`. Identifikátory: ISBN, telefon, SPZ. Přídomky: `bude-li`, `kde-pak`. |
-| `–` (en dash, pomlčka) | `U+2013` | rozsahy: `1990–2000`, `s._10–15`, `pondělí–pátek`. Větné pomlčky (větu od věty): `slovo – další věta`. Před promluvou v dialogu (anglické úzus). |
+| `-` (spojovník) | `U+002D` | složená slova: `česko-slovenský`, `e-mail`. Identifikátory: ISBN. Spojení s `-li`: `bude-li`. |
+| `–` (en dash, pomlčka) | `U+2013` | rozsahy: `1990–2000`, `s._10–15`, `pondělí–pátek`. Větné pomlčky (větu od věty): `slovo – další věta`. |
 | `—` (em dash) | `U+2014` | dlouhá větná pomlčka v české sazbě (vzácné, většinou stačí en dash). Ve formálním tisku. |
 | `−` (minus) | `U+2212` | matematické znaménko: `−5 °C`, `5 − 3 = 2`. |
 
@@ -146,13 +146,19 @@ a **nezlomitelná mezera**.
 |--------|---------|
 | `1.1.2025` | `1. 1. 2025` |
 | `15.3.2025` | `15. 3. 2025` |
-| `01. 01. 2025` | `1. 1. 2025` (vedoucí nuly se nepíší) |
+| `01. 01. 2025` | `1. 1. 2025` (úvodní nula a mezery k sobě nepatří) |
+
+**Dvoumístný tvar** `01.01.2025` (vždy dvě číslice, **bez mezer**) připouští ČSN
+01 6910 v obchodní a úřední korespondenci (IJP). V běžném textu navrhni `1. 1.
+2025` jako 🔵 nebo 🟡, ne jako jistou chybu, a nikdy ho neměň na `01. 01. 2025`.
+
+**Rozsah celých dat** s mezerami kolem pomlčky: `1. 1. 2025 – 31. 12. 2025`.
 
 **Alternativní formát ISO** (`2025-01-15`) – pro databáze, technické zápisy,
 korespondenci s mezinárodním partnerem. **Nemíchejte v jednom dokumentu.**
 
-**Měsíc slovem** – `1. ledna 2025`. Tečka a NBSP mezi dnem a měsícem; rok
-za čárkou nebo bez ní (obě varianty správné).
+**Měsíc slovem** – `1. ledna 2025`. Tečka a NBSP mezi dnem a měsícem,
+mezi měsícem a rokem bez čárky.
 
 ---
 
@@ -245,8 +251,8 @@ Mezery oddělují trojice cifer; **nezlomitelné mezery**, aby se nezalomilo.
 `pondělí–pátek` (s pomlčkou bez mezer).
 `5–10 km` (s pomlčkou).
 
-**S mezerami:** ne pro rozsahy, ale pro větné pomlčky: `pondělí – pátek` je
-také přípustné, ale méně tradiční pro rozsah.
+**S mezerami**, je-li aspoň jedna strana víceslovná (IJP): `1. ledna – 31. prosince`,
+`Praha – Karlovy Vary`, `1. 1. 2025 – 31. 12. 2025`.
 
 ---
 
@@ -254,8 +260,8 @@ také přípustné, ale méně tradiční pro rozsah.
 
 ```
 Jan Novák
-Holubova 1234/56
-180 00 Praha 8 — Libeň
+Sokolovská 1234/56
+180 00 Praha 8 – Libeň
 ```
 
 - Jméno na zvláštní řádce.
@@ -277,7 +283,7 @@ Mezi slovy zkratky složené z více slov je **NBSP**.
 | `tzv.důležité` | `tzv. důležité` |
 | `atd.) ` | `atd.)` (před závorkou bez mezery – to je obecné pravidlo, ne zkratka) |
 | `Mgr.Novák` | `Mgr. Novák` |
-| `čj.123` | `č. j. 123` (zákonná zkratka – viz pravidla.md / pravnicka-typografie.md) |
+| `čj.123` | `č. j. 123` (i `čj.` je přípustné; `pravnicka-typografie.md`) |
 
 **Speciální zkratky:**
 - `tj.` = to jest
@@ -343,9 +349,7 @@ V právním textu se em dash skoro nepoužívá; en dash s mezerami stačí.
 
 ## 19. Nadpisy
 
-**Pravidlo:** Za nadpisem **se nepíše tečka**. (Tečka přijde jen u nadpisu,
-který sám je celou větou nebo zní jako oznámení, což je v právních textech
-vzácné.)
+**Pravidlo:** Za nadpisem **se nepíše tečka**. Otazník a vykřičník zůstávají.
 
 | Chybně | Správně |
 |--------|---------|
@@ -369,7 +373,7 @@ držte ji. Příklady:
 
 - Datum: `1. 1. 2025` _nebo_ `1. ledna 2025` – ne obojí.
 - Čas: `14:30` _nebo_ `14.30` – ne obojí.
-- Procenta: `20 %` _nebo_ `20%` – ale jen pokud je grammatické čtení stejné v celém dokumentu.
+- Procenta: `20 %` _nebo_ `20%` – ale podle významu (*dvacet procent* × *dvacetiprocentní*), ne podle vzhledu.
 - Iniciála/jméno: `J. Novák` _nebo_ `Jan Novák` – vyber rovinu formálnosti.
 - Tučně / kurzívou pro zvýraznění: jeden způsob.
 

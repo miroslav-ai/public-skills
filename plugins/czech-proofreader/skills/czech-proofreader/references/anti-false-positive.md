@@ -42,8 +42,8 @@ nejprve zjisti, ve které významové roli procento stojí, **až pak** případ
 ### Pomlčka (–) vs. spojovník (-) v rozsahu
 
 - **Pomlčka bez mezer** – `1990–2000`, `s. 10–15`, `pondělí–pátek` (standard).
-- **Pomlčka s mezerami** – `1990 – 2000` (povolená varianta u větných pomlček).
-- **Spojovník** – `česko-slovenský`, `bude-li`, `tzv. e-mail`, `IČO 071-456` (identifikátory).
+- **Pomlčka s mezerami** – větná pomlčka a rozsah, kde je jedna strana víceslovná: `1. 1. 2025 – 31. 12. 2025`, `Praha – Karlovy Vary` (ne `1990 – 2000`).
+- **Spojovník** – `česko-slovenský`, `bude-li`, `tzv. e-mail`.
 
 Pre-scan v kategorii `rozsah` nereportuj, pokud je už pomlčka `–`. Spojovník `-`
 mezi čísly **vždy hlas**.
@@ -54,18 +54,17 @@ mezi čísly **vždy hlas**.
   mezera, aby se předložka nedostala na konec řádku.
 - **NENÍ to chyba**, pokud místo NBSP je obyčejná mezera v plain textu –
   je to jen estetické doporučení.
-- V `.docx`, HTML a webových textech **už chyba je**, protože tam se to
-  vizuálně projeví.
+- V `.docx` a na webu je to tip pro sazbu (🔵), ne chyba.
 
 Pre-scan kategorie `nezlom_mezera` má severitu `info` – v reportu pro plain text
-**nezmín**, pokud uživatel nepožádá o přísný režim. V .docx je uveď jen
+**nezmiňuj**, pokud uživatel nepožádá o přísný režim. V .docx je uveď jen
 jako 🔵 tip – do sledovaných změn nové nezlomitelné mezery nedávej.
 
 ### Velká písmena u funkcí, titulů, hodností
 
 - **Generálního ředitele**, **prezidenta republiky**, **soudce Nejvyššího
   soudu** – funkce malým písmenem.
-- **Pan Novák** vs. **pan Novák** – oba tvary správné, závisí na úctě/kontextu.
+- **pan Novák**, **paní Nováková** – uvnitř věty malým, i v oslovení (*Vážený pane Nováku*).
 
 Hlas jen, pokud je psaní **prokazatelně nekonzistentní** v rámci jednoho dokumentu.
 
@@ -75,10 +74,15 @@ Obě varianty jsou správné. **Vy s velkým V** je uctivější (formální dop
 nabídka klientovi). **vy s malým v** je dnes přípustné a častější
 v běžné komunikaci. **Hlas pouze nekonzistenci** v jednom dokumentu.
 
-### „dvě“ vs. „dva“ u podstatných jmen rodu středního
+### Shoda u několika jmen středního rodu
 
-`dvě města` (správně) ale i `dva státy` (správně). Hlas jen, pokud
-neodpovídá rodu jmenovaného slova.
+`Auta a jízdní kolo stály` je správně (IJP): samé střední rody, ale jeden
+v jednotném čísle → *-y*. Na *-a* to neopravuj.
+
+### Datum `01.01.2025`
+
+Dvoumístný tvar bez mezer připouští ČSN 01 6910 v obchodní a úřední
+korespondenci. V běžném textu navrhni `1. 1. 2025`, nikdy `01. 01. 2025`.
 
 ### Číslice nebo slovem
 
@@ -110,7 +114,7 @@ Pre-scan kategorii `cisla` reportuje jako warning a `auto_safe = false`.
 |---------|----------|-------------|
 | `12.34.56` | verze softwaru, IP adresa | tečky bez mezer |
 | `192.168.1.1` | IP adresa | tečky |
-| `IČO: 071-23456` | identifikační číslo | spojovník v čísle |
+| `IČO 27074358` | identifikační číslo | osm číslic bez mezer |
 | `2024-01-15` | ISO datum | spojovník, ne tečka |
 | `+420 123 456 789` | telefonní číslo | mezery uvnitř – _správně_ |
 | `xyz@firma.cz` | e-mail | tečku, znak `@` |
@@ -174,13 +178,13 @@ doslovná. I když je v originálu chyba, _sic_ se převezme.
 
 ### Cizí jména v oslovení
 
-`pane Smith` – **správně**, anglické příjmení se nesklonuje.
-`pane Hugo` – **správně**, francouzské/španělské jméno na -o se nesklonuje.
-`pane Lee` – **správně**.
+`pane Smith` – podle IJP se skloňuje (*Smithe* i *Smithi*, *Browne*); nesklonný
+tvar hlas jako 🟡, rozhoduje uživatel.
+`pane Hugo`, `pane Lee`, `pane Verdi` – **správně**, 5. pád je stejný.
 
 Pre-scan v kategorii `vokativ` je `auto_safe = false`. **Nikdy
 neopravuj automaticky.** V reportu jen jako 🟡 warning s poznámkou
-„_pokud není záměr (cizí nesklonné jméno), oprav na X_“.
+„_cizí jméno: česky X, pokud ho nechceš nechat nesklonné_“.
 
 ### Cizí slova v původním tvaru
 

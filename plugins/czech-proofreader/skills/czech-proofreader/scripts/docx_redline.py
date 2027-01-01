@@ -4,10 +4,12 @@ docx_redline.py — proofread a .docx: list its paragraphs, pre-scan them, and
 apply edit lists as tracked changes (or as clean edits), with comments.
 
     python3 docx_redline.py extract smlouva.docx
-    python3 docx_redline.py scan smlouva.docx -o edits.json [--min-severity warning]
-    python3 docx_redline.py apply smlouva.docx edits.json moje.json \\
-        -o smlouva_opraveno.docx --changes [--mode tracked|clean] [--author NAME] \\
-        [--accept-review all|1,3,4]
+    python3 docx_redline.py scan smlouva.docx --text [-o edits.json] [--min-severity warning]
+    python3 docx_redline.py apply smlouva.docx --scan --accept-review 1,3 - \\
+        -o smlouva_opraveno.docx [--changes] [--mode tracked|clean] [--author NAME] < moje.json
+
+--scan runs the pre-scan again as the first edit list and prints what is left in the result;
+edit lists may also be files (edits.json moje.json).
 
 Paragraphs are numbered per part: document:N, header1:N, footer1:N,
 footnotes:N, endnotes:N (tables included). In the text "␣" is a non-breaking
@@ -519,8 +521,7 @@ def comments_package_parts(doc, ctx):
 # Commands
 # ──────────────────────────────────────────────────────────────────────────
 
-def cmd_extract(args):
-    doc = Doc(args.docx)
+def print_paras(doc):
     lines, revised = [], []
     for pid, p in doc.paras():
         text = display(para_chars(p))
@@ -538,21 +539,24 @@ def cmd_extract(args):
               f"({', '.join(revised[:10])}{'…' if len(revised) > 10 else ''}). Text níže je po jejich "
               "přijetí; tyto odstavce skript nemění — nejdřív je přijmi, nebo odmítni.\n")
     print("\n".join(lines))
+
+
+def cmd_extract(args):
+    print_paras(Doc(args.docx))
     return 0
 
 
-def cmd_scan(args):
-    doc = Doc(args.docx)
-    result = {"edits": [], "review": []}
-    contexts, texts = [], []                     # context per review item; all text for the AI check
+def scan_doc(doc, min_severity="warning"):
+    """(edit list, unknown words, {pid: text}) of the document with its changes accepted."""
+    result, unknown, texts = {"edits": [], "review": []}, [], {}
     for pid, p in doc.paras():
         chars = para_chars(p)
         text = display(chars)
         if not text.strip():
             continue
-        texts.append(text)
+        texts[pid] = text
         found = []
-        for f in regex_scan.scan(text.translate(SCAN_MAP), min_severity=args.min_severity):
+        for f in regex_scan.scan(text.translate(SCAN_MAP), min_severity=min_severity):
             if f.length and all(chars[x].k == "text" for x in range(f.offset, f.offset + f.length)):
                 d = f.to_dict()
                 # no new non-breaking spaces as tracked changes (SKILL.md): plain spaces instead
@@ -562,6 +566,8 @@ def cmd_scan(args):
                 if d["suggested"] != d["found"]:
                     found.append(d)
         el = apply_fixes.editlist_from_findings(found, where={"p": pid})
+        editable = "".join(c if chars[x].k == "text" else "￼" for x, c in enumerate(text.translate(SCAN_MAP)))
+        unknown += apply_fixes.add_spelling(el, editable, lambda o: {"p": pid})
         end = len(text.rstrip())
         if (doc.is_heading(p) and end and text[end - 1] == "." and not text[:end].endswith("..")
                 and chars[end - 1].k == "text"):
@@ -570,29 +576,29 @@ def cmd_scan(args):
                                  "severity": "warning"})
         result["edits"] += el["edits"]
         result["review"] += el["review"]
-        contexts += [text[max(0, it["offset"] - 20):it["offset"] + len(it["find"]) + 20] for it in el["review"]]
-    payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    return result, unknown, texts
+
+
+def cmd_scan(args):
+    doc = Doc(args.docx)
+    result, unknown, texts = scan_doc(doc, args.min_severity)
+    if args.text:
+        print_paras(doc)
+        print()
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(payload)
-        n = len(result["edits"])
-        print(f"{args.output}: {n} {apply_fixes.cz_plural(n, 'oprava', 'opravy', 'oprav')}, "
-              f"{len(result['review'])} k posouzení")
-    else:
-        sys.stdout.write(payload)
-    out = sys.stdout if args.output else sys.stderr
-    # numbered as apply --accept-review counts them (one scan file)
-    for i, (it, ctx) in enumerate(zip(result["review"], contexts), 1):
-        out.write(f"  {i}. [{it['p']}] {it['category']}: `{it['find']}` → `{it['replace']}`   …{ctx}…\n")
+            fh.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    sys.stdout.write(apply_fixes.render_scan(result, unknown, lambda it: texts[it["p"]]))
     if not args.no_ai:
-        out.write(regex_scan.render_ai(*regex_scan.scan_ai("\n\n".join(texts).translate(SCAN_MAP))))
+        sys.stdout.write(regex_scan.render_ai(*regex_scan.scan_ai("\n\n".join(texts.values()).translate(SCAN_MAP))))
     return 0
 
 
 def cmd_apply(args):
     doc = Doc(args.docx)
     try:
-        edits, comments = apply_fixes.load_edit_files(args.edits, args.accept_review)
+        edits, comments = apply_fixes.load_edit_files(args.edits, args.accept_review,
+                                                      scan_doc(doc, args.min_severity)[0] if args.scan else None)
     except (OSError, ValueError) as e:
         print(e, file=sys.stderr)
         return 2
@@ -690,6 +696,10 @@ def cmd_apply(args):
     print(f"Uloženo {args.output}: {n} {kind}, {nc} {plural(nc, 'komentář', 'komentáře', 'komentářů')}; "
           "kontrola integrity v pořádku.")
     apply_fixes.print_skipped(skipped, lambda item: f"[{item['p']}] " if item.get("p") else "")
+    if args.scan:
+        result, unknown, texts = scan_doc(Doc(args.output), args.min_severity)
+        print("\nZbývá v opraveném dokumentu:\n" + apply_fixes.render_scan(
+            result, unknown, lambda it: texts[it["p"]]), end="")
     return 0
 
 
@@ -700,13 +710,17 @@ def main(argv=None):
     e.add_argument("docx")
     s = sub.add_parser("scan", help="pre-scan → opravný seznam (text po přijetí změn)")
     s.add_argument("docx")
-    s.add_argument("-o", "--output", help="kam zapsat JSON (jinak na stdout)")
-    s.add_argument("--min-severity", choices=["info", "warning", "error"], default="warning")
+    s.add_argument("-o", "--output", help="zapiš i opravný seznam JSON")
+    s.add_argument("--text", action="store_true", help="nejdřív vypiš odstavce jako extract")
     s.add_argument("--no-ai", action="store_true", help="bez výpisu stop AI")
     a = sub.add_parser("apply", help="aplikuj opravné seznamy")
     a.add_argument("docx")
-    a.add_argument("edits", nargs="+", help="opravné seznamy (JSON)")
+    a.add_argument("edits", nargs="*", help="opravné seznamy (JSON), - je standardní vstup")
+    a.add_argument("--scan", action="store_true",
+                   help="použij i pre-scan (jako první seznam) a vypiš, co v dokumentu zbývá")
     a.add_argument("-o", "--output", required=True)
+    for p in (s, a):
+        p.add_argument("--min-severity", choices=["info", "warning", "error"], default="warning")
     a.add_argument("--mode", choices=["tracked", "clean"], default="tracked")
     a.add_argument("--author", default="Korektura")
     a.add_argument("--changes", action="store_true", help="vypiš tabulku provedených oprav")

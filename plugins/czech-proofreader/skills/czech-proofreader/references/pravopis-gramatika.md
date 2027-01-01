@@ -5,403 +5,264 @@
 - 1. i/y po obojetných souhláskách
 - 2. mě / mně
 - 3. Předpony s- / z- / vz-
-- 4. Vyjmenovaná slova v právním textu – časté chyby
+- 4. Slova, která se pletou
 - 5. Přejatá slova
-- 6. Mě/mně, vás/vás – psaní s velkým V
+- 6. Vy / vy v dopise
 - 7. Velká písmena
-- 8. Shoda přísudku s podmětem v minulém čase
+- 8. Shoda přísudku s podmětem
 - 9. Čárky
 - 10. Kondicionál – by / bys / bychom / byste
 - 11. Spisovné × nespisovné tvary
 - 12. Dvojí zápor
 - 13. Vokativ (5. pád) v oslovení
-- 14. Bě / bje, vě / vje, pě, mě
+- 14. Bě / bje, vě / vje
 - 15. Zdvojené souhlásky
 - 16. Slovosled příklonek (se, si, jsem, by…)
 - Reference
 
-Reference pro **pravopisné a gramatické** chyby, které regex pre-scan
-zachytí jen částečně (kondicionál, dvojitý zápor, nespisovné tvary).
-Vše ostatní vyžaduje sémantickou kontrolu.
-
-Seřazeno podle frekvence chyb v právních a obchodních textech.
+Pre-scan z toho zachytí jen část (kondicionál, *mě/mně*, časté překlepy,
+některé čárky a vokativy). Zbytek najdeš jen čtením.
 
 ---
 
 ## 1. i/y po obojetných souhláskách
 
-**Pravidlo:** Po obojetných souhláskách (b, l, m, p, s, v, z, f)
-píšeme **y** ve _vyjmenovaných slovech_ a slovech od nich odvozených;
-jinde **i**.
+**Pravidlo:** Po b, f, l, m, p, s, v, z se v **kořeni** píše **y** ve
+vyjmenovaných slovech a slovech příbuzných, jinde **i**. V koncovkách
+rozhoduje vzor a shoda (oddíl 8).
 
-| Pravopisná dvojice | Význam |
-|-------|--------|
-| `bít` (bít se) | tlouct |
-| `být` (jsme) | existovat |
-| `byly` (ženy byly) | minulý čas, jmen. rod žen. |
-| `bily` (psy bily) | minulý čas, slovo „bít“ |
-| `vir` (počítačový virus) | mikroorganismus |
-| `výr` (sova) | pták |
-| `mýt` (mytí) | čistit vodou |
-| `mít` (vlastnit) | sloveso vlastnictví |
-| `pýcha` | namyšlenost |
-| `picha` | (neexistuje) |
-| `slyšet` | vnímat sluchem |
-| `slíšet` | (neexistuje) |
+- **B:** být, bydlit, obyvatel, byt, příbytek, nábytek, dobytek, obyčej, bystrý, bylina, kobyla, býk, babyka
+- **L:** slyšet, mlýn, blýskat se, polykat, plynout, plýtvat, vzlykat, lysý, lýtko, lýko, lyže, pelyněk, plyš
+- **M:** my, mýt, myslit, mýlit se, hmyz, myš, hlemýžď, mýtit, zamykat, smýkat, dmýchat, chmýří, nachomýtnout se, Litomyšl
+- **P:** pýcha, pytel, pysk, netopýr, slepýš, pyl, kopyto, klopýtat, třpytit se, zpytovat, pykat, pýr, pýřit se, čepýřit se
+- **S:** syn, sytý, sýr, syrový, sychravý, usychat, sýkora, sýček, sysel, syčet, sypat
+- **V:** vy, vysoký, výt, výskat, zvykat, žvýkat, vydra, výr, vyžle, povyk, výheň; předpona **vy-/vý-**
+- **Z:** brzy, jazyk, nazývat (se), Ruzyně
+- **F:** vyjmenovaná slova nejsou; y mají slova přejatá (*fyzika, fyzioterapie*), jinak i (*firma, fiala*)
 
-**Vyjmenovaná slova** (po B): _být, bydlit, obyvatel, byt, příbytek, nábytek, dobytek, kobyla, býk, babyka_ – a od nich odvozená.
-
-**Po L:** _slyšet, mlýn, blýskat se, polykat, vzlykat, lysý, lýko, lýtko, lyže, pelyněk, plynout_.
-
-**Po M:** _my, mýt, myslit, mýlit se, hmyz, myš, hlemýžď, mýtit, zamykat, smýkat, dmýchat, chmýří, nachomýtnout se, mykat_.
-
-**Po P:** _pýcha, pytel, pysk, netopýr, slepýš, pýr, kopyto, klopýtat, třpytit se, zpytovat, pykat, pýřit se, pýchavka_.
-
-**Po S:** _syn, sytý, sýr, syrový, sychravý, usychat, sýkora, sýček, sysel, syčet, sypat_.
-
-**Po V:** _vy, vykat, vysoký, výt, výskat, zvykat, žvýkat, vydra, výheň, povyk, výr, vyžle_.
-
-**Po Z:** _brzy, jazyk, nazývat (se), Ruzyně_.
-
-**Po F:** žádná vyjmenovaná slova; vždy **i**.
+**Dvojice podle významu:** být (existovat) × bít (tlouct) · mýt (čistit) ×
+mít (vlastnit) · vír (vodní) × výr (sova) · výt (vlk) × vít (věnec) · nabýt
+(získat) × nabít (baterii) · dobýt (hrad) × dobít (telefon) · zbýt (zůstat) ×
+zbít (koho) · mlýn × mlít · sýrový (ze sýra) × syrový · správy × zprávy (oddíl 3).
 
 ---
 
 ## 2. mě / mně
 
-**Pravidlo:** Záleží na pádu nebo kořeni slova.
+| Pád | Tvar | Příklad |
+|---|---|---|
+| 2. (bez koho) | **mě**, mne | *bez mě* |
+| 3. (komu) | **mi**, **mně** | *dejte mi vědět, ke mně, mně se to líbí* |
+| 4. (koho, co) | **mě**, mne | *zajímá mě, pro mě* |
+| 6. (o kom) | jen **mně** | *o mně* |
+| 7. (s kým) | mnou | *se mnou* |
 
-**Zájmena „já“:**
-- 2. p. (koho/čeho) **mne / mě** – _bez mne, bez mě_.
-- 3. p. (komu/čemu) **mně, mi** – _ke mně, mi_.
-- 4. p. (koho/co) **mne / mě** – _vidí mne, vidí mě_.
-- 6. p. (o kom/čem) **mně, mě** (jen po předložce) – _o mně_.
-- 7. p. (s kým/čím) **mnou** – _se mnou_.
+**Pomůcka:** dosaď *tebe / tobě*. *Tebe* → **mě**, *tobě* → **mně**. Nepřízvučné
+*mně* za slovesem zní lépe jako *mi*: *Dejte mi vědět*.
 
-**Trik:** dosaď „tebe / tobě“:
-- _Vidím mě_ → _Vidím tebe_ → 4. pád → `mě`.
-- _Mluví o mně_ → _Mluví o tobě_ → 6. pád → `mně`.
-- _Dej to mně_ → _Dej to tobě_ → 3. pád → `mně`.
-
-**Slova s kořenem -mně-:**
-- `rozumět` → `rozuměl`, `rozumějí` (mě, krátký kořen).
-- `zapomenout` → `zapomněl`, `zapomněla` (s **mně**).
-- `pomněnka` (kytka – s **mně**).
-- `domněnka` (s **mně**).
-
-**Trik na kořen:** rozpojí to slovo, je tam pevné `m_n` (dvě souhlásky)?
-Ano → **mně**. Není? Stačí jedno **m** + **ě**.
+**Uvnitř slova:** **mně** mají *zapomněl, připomněl, vzpomněl, pomněnka, domněnka*
+(zapo**men**out, po**mn**ít), **mě** mají *rozuměl, uvědomění, směr, výměna, průměr,
+umění*. U příslovcí rozhoduje přídavné jméno: *upřímný → upřímně, jemný → jemně,
+tajemný → tajemně*, ale *zřejmý → zřejmě, soukromý → soukromě*.
 
 ---
 
 ## 3. Předpony s- / z- / vz-
 
-**Pravidlo:** Předpona mění význam slova.
-
 | Předpona | Význam | Příklad |
-|----------|--------|---------|
-| `s-` | shora dolů, dohromady, ze schůdce | `sletět`, `sejít se`, `sjet`, `slézt` |
-| `z-` | dokončení, změna stavu | `zapomenout`, `zlomit`, `změřit`, `zestárnout` |
-| `vz-` | vzhůru, do výšky | `vzlétnout`, `vzít`, `vzdát` |
+|---|---|---|
+| s- | dohromady; shora dolů, pryč z povrchu | *sejít se, shromáždit, smést, sundat* |
+| z- | změna stavu, dokončení | *zkrátit, zlepšit, zpracovat, zničit* |
+| vz- | vzhůru | *vzlétnout, vzplanout* |
 
-**Klasické dvojice s odlišným významem:**
+Některá slova se píší podle úzu: *schválit, skončit, spotřebovat, strávit* ×
+*zkontrolovat, zkusit, ztratit, způsobit, zpoždění, zpět*.
 
-| s | z |
-|---|---|
-| **správa** (péče, řízení) | **zpráva** (informace) |
-| **slézt** (dolů) | **zlézt** (vyšplhat, dovršit) |
-| **strávit** (čas) | **ztratit** (klíče) |
-| **shlédnout** (shora dolů) | **zhlédnout** (vidět vůbec) |
-| **schválit** (přijmout) | **(neexistuje)** |
-| **(neexistuje)** | **zkusit** |
-
-**Hraniční případy:** `sešít` (s- + šít, kus k sobě) vs. `zešít` (neexistuje).
-`spotřebovat` (s- + potřebovat) vs. `zpotřebovat` (neexistuje, používá se „spotřebovat“).
+**Dvojice podle významu:** správa (řízení) × zpráva (informace) · sjednat (domluvit)
+× zjednat (nápravu) · shlédnout (shora dolů) × **zhlédnout** (video, film) ·
+stěžovat si × ztěžovat (dělat těžším) · sběhnout × zběhnout · svolat (schůzi) ×
+zvolat · smazat (tabuli) × zmazat (ušpinit) · slézt (dolů) × zlézt (horu).
 
 ---
 
-## 4. Vyjmenovaná slova v právním textu – časté chyby
+## 4. Slova, která se pletou
 
-`bylo` × `bilo`:
-- _Bylo rozhodnuto_ ✓ (sloveso „být“).
-- _Bilo na poplach_ ✓ (sloveso „bít“).
-
-`mýt` × `mít`:
-- _Klient si přeje mít vyřešeno_ ✓.
-- _(„mýt“ by mělo význam „čistit vodou“, v právu nesmyslné)_.
-
-`být` × `bít`:
-- _Je třeba být v souladu se zákonem_ ✓.
-
-`vidlík` (neexistuje) × `vidlík` (neexistuje) – pozor na exotické tvary.
+| Dvojice | Rozdíl |
+|---|---|
+| *s sebou* × *sebou* | *vezmi si to s sebou* (k sobě) × *škubl sebou, se sebou samým* |
+| *standard* × *standarta* | norma × vlajka |
+| *typ* × *tip* | druh × rada, odhad |
+| *domů* × *domu* | *jdu domů* (kam) × *do domu* (2. p.) |
+| *nato* × *na to* | poté × *spolehněte se na to* |
+| *proto* × *pro to* | z toho důvodu × *udělám pro to vše* |
+| *ji* × *jí* | 4. pád (*viděl ji*) × 2., 3., 7. pád (*dal jí, bez ní, s ní*) |
+| *její* × *jejich* | jedné ženy × více osob |
+| *z důvodu* × *z důvodů* | jeden důvod × více důvodů |
 
 ---
 
 ## 5. Přejatá slova
 
-Cizí slova se v češtině často **počešťují**. ÚJČ zná oba tvary (původní
-a počeštěný); většinou jsou **oba správné**, ale jeden je doporučovaný.
+Často jsou správně obě podoby (*manažer/manager, byznys/business, tým/team,
+e-mail/email, diskuse/diskuze, kurz/kurs*). Nehlas je; hlas jen střídání v jednom
+dokumentu. Od roku 2024 uvádí IJP i *mínus, stádium* vedle *minus, stadium*
+a od roku 2023 *štrůdl* vedle *štrúdl*.
 
-| Doporučováno (CZ) | Akceptováno | Pozn. |
-|-------------------|-------------|-------|
-| `manažer` | `manager` | doporučováno počeštěné |
-| `marketing` | (jen tato forma) | nepočešťuje se |
-| `byznys` | `business` | obě OK, jedno v textu |
-| `e-mail` | `email` | obě OK; doporučováno se spojovníkem |
-| `software` | (jen tato forma) | rod mužský neživotný |
-| `kompjútr` | `computer` (CZ: počítač) | „kompjútr“ je expresivní, raději „počítač“ |
-| `víkend` | `weekend` | doporučováno počeštěné |
-| `vychytávka` | (jen tato forma) | české slovo |
-| `lídr` | `leader` | doporučováno počeštěné |
-| `tým` | `team` | doporučováno počeštěné |
-| `manažerka` | (jen tato forma) | sufix `-ka` přebírá od „manažer“ |
-| `prezident` | (jen tato forma) | proti rusko-anglické „president“ |
-| `licence` | (jen tato forma) | ne „licenze“ |
+Jen jedna podoba: *prezident, standardní, víkend*.
 
-**Pravidlo konzistence:** vyber **jeden tvar** a drž ho v celém dokumentu.
-
-### Specifika právních latinismů
-
-`per se`, `pro forma`, `ex post`, `ad hoc`, `ipso facto`, `de facto`, `de iure`
-— **kurzívou** (typografická konvence), bez tečky za nimi pokud nejsou na
-konci věty.
-
-`v.r.` (vlastní rukou) – bez kurzívy, je to česká zkratka.
+Latinské výrazy: viz `pravnicka-typografie.md`, oddíl 5.
 
 ---
 
-## 6. Mě/mně, vás/vás – psaní s velkým V
+## 6. Vy / vy v dopise
 
-V právní korespondenci je úzus psát **Vy / Vás / Vám / Vaše** s velkým
-**V** jako projev úcty. V méně formální komunikaci stačí malé **vy**.
-
-**Pravidlo:** vyberte jednu formu pro celý dokument.
-
-| Formální (smlouva, dopis klientovi) | Polooficiální (e-mail) | Neformální |
-|-------------------------------------|------------------------|-----------|
-| `Vážený pane Nováku, dovoluji si Vás informovat...` | `Dobrý den, pane Nováku, posílám Vám...` | `Ahoj Honzo, posílám ti...` |
+Obojí je správně; velké *Vy, Vám, Váš* je v dopise zdvořilejší. Patří
+hlavně do textu pro konkrétního adresáta (dopis, e-mail), méně na web nebo do letáku.
+Hlas jen střídání v jednom dokumentu.
 
 ---
 
 ## 7. Velká písmena
 
-**Pravidlo:** Velké písmeno píšeme na začátku věty, ve vlastních jménech,
-v některých zkratkách a u oficiálních názvů.
-
-**Vlastní jména:**
-- Osoby: `Jan Novák`.
-- Místa: `Praha`, `Karlův most`, `Václavské náměstí`.
-- Národy: `Češi`, `Evropané`, `Slované`.
-- Organizace: `Ústavní soud`, `Ministerstvo spravedlnosti`, `Česká spořitelna`.
-
-**Funkce malým písmenem:**
-- `prezident republiky`, `předseda vlády`, `soudce`, `advokát`.
-- Pokud je funkce součástí jména: `prezident Pavel`, `předseda Fiala`.
-
-**Adjektiva odvozená od vlastních jmen:**
-- `evropský` (od Evropa) – **malé** e.
-- `pražský` – **malé** p.
-- Ale: `Pražský hrad` (vlastní jméno) – **velké** P.
-
-**Měsíce, dny v týdnu:** malými písmeny – `leden`, `pondělí`.
-
-**Roční doby:** malými – `jaro`, `léto`, `podzim`, `zima`.
+- **Instituce:** úřední název velkým: *Ministerstvo spravedlnosti, Nejvyšší soud,
+  Krajský soud v Brně, Okresní soud v Ostravě, Městský úřad Kolín*; velké je jen
+  **první** slovo názvu (ne *Krajský Soud*). Obecně malým: *okresní soudy, krajský soud rozhodl*.
+- **Funkce** malým: *prezident republiky, předseda vlády, jednatel, paní ředitelka*.
+- **Předpisy** malým: *občanský zákoník, zákoník práce*; velkým *Ústava České
+  republiky, Listina základních práv a svobod*.
+- **Ulice a náměstí:** *náměstí Míru, Václavské náměstí, ulice Boženy Němcové,
+  Karlův most*. Po předložce velkým i další slovo: *Na Příkopě, Pod Kaštany*.
+  Zastávka: *Náměstí Míru*. Některé obce píší předložkové názvy jinak, úřední
+  podobu určuje obec.
+- **Svátky:** *Vánoce, Velikonoce, Nový rok* (1. leden) × *nový rok* (celý rok);
+  přídavné jméno malým: *veselé Vánoce, vánoční*.
+- **Země a kraje:** *Česká republika, Čechy, Morava, Středočeský kraj*; přídavná
+  jména malým: *český, moravský*.
+- **Obyvatelé** velkým (*Čech, Pražan*), **jazyky, dny, měsíce** malým
+  (*čeština, pondělí, leden*).
 
 ---
 
-## 8. Shoda přísudku s podmětem v minulém čase
+## 8. Shoda přísudku s podmětem
 
-**Pravidlo:** Koncovka přísudku v minulém čase závisí na **rodu a životnosti**
-podmětu.
+| Podmět v mn. č. | Koncovka | Příklad |
+|---|---|---|
+| mužský životný | -i | *muži, hosté, zákazníci přišl**i*** |
+| mužský neživotný | -y | *stroje stál**y*** |
+| ženský | -y | *ženy přišl**y***, *firmy musel**y*** |
+| střední | -a | *města, auta stál**a*** |
 
-| Rod / životnost | Koncovka | Příklad |
-|-----------------|----------|---------|
-| mužský životný | -i | _Muži šl**i**_ |
-| mužský neživotný | -y | _Stroje stál**y**_ |
-| ženský | -y | _Ženy šl**y**_ |
-| střední | -a | _Města stál**a**_ |
-| pomnožné mužské neživ. (typu housle) | -y | _Housle byl**y**_ |
-| pomnožné mužské živ. (typu hosté) | -i | _Hosté přišl**i**_ |
+**Několikanásobný podmět** (v mn. č.):
 
-**Několikanásobný podmět:**
-- Pokud je v něm **alespoň jeden mužský životný** podmět → koncovka **-i** (mužský životný vítězí).
-  - _Kočky a psi šl**i**_ (psi jsou muž. živ. – vítězí).
-- Jinak postupuje hierarchie: **muž. živ. > muž. neživ. > žen. > stř.**
+1. aspoň jeden mužský životný → **-i** (*kočky a psi běhali*),
+2. jinak aspoň jeden mužský neživotný nebo ženský → **-y** (*stroje a auta stály*),
+3. samá jména středního rodu: **všechna v množném čísle → -a** (*auta a letadla
+   se řítila*), **aspoň jedno v jednotném → -y** (*Auta a jízdní kolo byly
+   zaváty listím*, IJP). Takové *-y* neopravuj na *-a*.
 
-**Specifika:**
-- Když je podmět **„děti“**, přísudek je v rodě **středním**: _děti šl**y**_
-  (nebo také _děti šl**a**_? – _ne_, **vždy -y**, „děti“ je pomn. střední).
-- _Předsednictvo, vedení, ministerstvo_ (rod střední) – _Vedení rozhodl**o**_.
+**Pozor:**
+- *děti* jsou v množném čísle **ženského** rodu: *děti přišly, měly*. *Dítě* je střední: *dítě přišlo*.
+- *lidé přišli*, *rodiče přišli* (mužský životný).
+- *dny, týdny* jsou neživotné: *dny uplynuly*.
+- Číslovka pět a více, *několik, mnoho*: střední rod j. č.: *pět lidí přišlo*.
+- Podmět stojí i daleko od přísudku nebo až za ním: najdi ho, než rozhodneš.
+- Vykání jedné osobě: *byl jste, byla jste*, ale *vy jste přišli* (víc lidí).
 
 ---
 
 ## 9. Čárky
 
-### Před vedlejší větou
+**Vedlejší věta** se odděluje čárkou, vložená **z obou stran**: *Smlouva, kterou
+jsme podepsali, je neplatná.* Druhá čárka chybí nejčastěji. Stojí-li před vztažným
+zájmenem předložka, je čárka před ní: *dům, ve kterém bydlím*. Platí i pro tázací
+slova: *nevím, kdy přijde*; samotné *nevím proč* je bez čárky. U *nevím(,) co
+dělat* se čárka obvykle píše, její vynechání nehlas jako 🔴.
 
-Vždy:
-- _Vím, **že** to nepůjde._ ✓
-- _Půjdu, **až** to dokončím._ ✓
-- _Řekl, **aby** přišel._ ✓
+**Před a, i, ani, nebo, či** se čárka nepíše v poměru slučovacím. Píše se:
+- v poměru odporovacím, stupňovacím, důsledkovém: *byl nemocný, a proto nepřišel;
+  vyčerpaní, a přesto nadšení; a tedy, a tudíž*,
+- před vysvětlovacím *a to*: *můžete reklamovat, a to do tří dnů*,
+- když před spojkou končí vložená věta: *Řekl, že přijde, a odešel*,
+- před *nebo* ve vylučovacím poměru (*buď přijde, nebo zavolá*).
 
-### V souvětí slučovacím (a, i, ani, nebo, či)
+**Vždy s čárkou:** *ale, avšak, nýbrž, neboť, jenže*; *nejen…, ale i…*;
+*jak…, tak…*; *jakož i* (čárka před, ne za).
+Spojka *ale* uprostřed věty čárku nemá: *To ale nejde.*
 
-**Bez čárky** v slučovacím poměru:
-- _Pracuje a studuje._ ✓ (žádná čárka před „a“).
+**Přístavek, vsuvka, oslovení** z obou stran: *Karel Lesný, výherce automobilu,
+nemá řidičský průkaz. Dobrý den, pane Nováku. Děkuji, pane Nováku, za zprávu.*
+Titul a jméno je spojení těsné, bez čárky: *advokát Jan Novák*.
 
-**S čárkou** v jiném poměru:
-- _Pracuje, **a proto** je unavený._ ✓ (důsledkový).
-- _Pracuje, **i když** je unavený._ ✓ (přípustkový).
-- _Pracuje, **ale** je unavený._ ✓ (odporovací – vždy s čárkou).
-- _Pracuje, **nebo** odpočívá?_ ✓ (vylučovací, otázka – s čárkou).
-
-### Vsuvky a přístavky
-
-**Z obou stran čárkou** – vsuvka, přístavek:
-- _Můj otec, **Jan Novák**, je advokát._ ✓ (přístavek).
-- _Včera, **kolem páté**, jsem byl v Praze._ ✓ (vsuvka).
-- _Toto rozhodnutí, **jak vyplývá z odůvodnění**, je předběžné._ ✓.
-
-### Před spojkou „že“, „aby“, „kdyby“, „protože“, „když“
-
-Vždy čárka.
-
-| Chybně | Správně |
-|--------|---------|
-| `Vím že to nepůjde.` | `Vím, že to nepůjde.` |
-| `Půjdu až přijdeš.` | `Půjdu, až přijdeš.` |
+**Nepovinná čárka:** kolem *prosím, bohužel, samozřejmě, myslím* (*Pošlete nám(,)
+prosím(,) údaje*). Nehlas ji.
 
 ---
 
 ## 10. Kondicionál – by / bys / bychom / byste
 
-**Pravidlo:** Spisovný kondicionál:
+| Osoba | Tvar | Nikdy |
+|---|---|---|
+| já | bych, abych, kdybych | *by jsem, aby jsem* |
+| ty | bys, abys, kdybys | *by jsi, aby jsi* |
+| my | bychom, abychom, kdybychom | *bysme, by jsme, aby jsme* |
+| vy | byste, abyste, kdybyste | *by jste, aby jste* |
+| on, oni | by, aby, kdyby | |
 
-| Osoba | Sloveso pomocné | Příklad |
-|-------|-----------------|---------|
-| 1. j. | **bych** | _Já bych šel._ |
-| 2. j. | **bys** | _Ty bys šel._ |
-| 3. j. | **by** | _On by šel._ |
-| 1. mn. | **bychom** | _My bychom šli._ |
-| 2. mn. | **byste** | _Vy byste šli._ |
-| 3. mn. | **by** | _Oni by šli._ |
-
-**Nespisovné** (vždy oprav):
-- `bysme` → `bychom` (1. mn.).
-- `by jsme` → `bychom` (totéž).
-- `byjste` / `by jste` / `bysme` → `byste`.
-- `aby jsme` → `abychom`.
-- `kdyby jsme` → `kdybychom`.
-- `aby jste` / `abyjste` → `abyste`.
-- `kdyby jste` → `kdybyste`.
-
-Pre-scan kategorie `kondicional` je **error**, **auto_safe = true** –
-oprava jen mechanická.
+Se zvratným zájmenem: *ty by ses, by sis* (ne *bys se*); *kdyby ses ozval*.
 
 ---
 
 ## 11. Spisovné × nespisovné tvary
 
-| Nespisovné (CZ) | Spisovné |
-|-----------------|----------|
-| `já sem` | `já jsem` |
-| `ty seš` | `ty jsi` |
-| `my sme` | `my jsme` |
-| `vy ste` | `vy jste` |
-| `dyž`, `dyc' ' `, `cos` | `když`, `co's' '` (kratší tvar) |
-| `řek (řekl)` | `řekl` |
-| `tady`, `tu' ' ` | _obě OK, „tady“ je hovorové, „tu“ knižní_ |
-| `pak` | _OK, neformální „potom“_ |
+| Nespisovně | Spisovně |
+|---|---|
+| *já sem, ty seš, my sme, vy ste* | *jsem, jsi, jsme, jste* |
+| *řek, moh* | *řekl, mohl* |
+| *dobrej nápad, nový auta* | *dobrý nápad, nová auta* |
+| *s klientama, s náma* | *s klienty, s námi* |
+| *aby jsme, bysme* | *abychom, bychom* |
 
-V dialogu / přímé řeči **mohou** být nespisovné tvary záměrně – pre-scan
-to hlásí jako 🟡 warning, **auto_safe = false**.
+Spisovné a v pořádku: *můžu/mohu, děkuju/děkuji, cos, žes, kývnul/kývl*
+(IJP od roku 2024 uznává u řady sloves i tvary s *-nu-*). V přímé řeči nespisovné tvary neopravuj.
 
 ---
 
 ## 12. Dvojí zápor
 
-**Pravidlo:** V češtině se zápor opakuje (na rozdíl od angličtiny):
-**záporné sloveso** + **záporný výraz**.
-
-| Chybně (kalka z angličtiny) | Správně |
-|----------------------------|---------|
-| `Je žádný problém.` | `Není žádný problém.` |
-| `Mám nic.` | `Nemám nic.` |
-| `Vidím nikoho.` | `Nevidím nikoho.` |
-| `Slyším nic.` | `Neslyším nic.` |
-| `Někdo má žádné peníze.` | `Někdo nemá žádné peníze._ |
-
-**Pre-scan** v kategorii `dvojity_zapor` je **warning**, **auto_safe = false**
-— heuristika je nepřesná (ustálené obraty), vyžaduje sémantickou kontrolu.
+Se záporným zájmenem nebo příslovcem je záporné i sloveso: *Není žádný problém.
+Nemám nic. Nikoho nevidím.* Ne *Je žádný problém*.
 
 ---
 
 ## 13. Vokativ (5. pád) v oslovení
 
-**Pravidlo:** Při oslovení používáme **5. pád** (vokativ).
-
-| Nominativ (chybně v oslovení) | Vokativ (správně) |
-|-------------------------------|-------------------|
-| `pan Novák` | `pane Nováku` |
-| `paní Nováková` | `paní Nováková` (vokativ stejný jako nominativ – ALE u „paní“ v dnešní řeči se občas překrývá) |
-| `kolega Pokorný` | `kolego Pokorný` |
-| `pan ředitel` | `pane řediteli` |
-| `pan advokát` | `pane advokáte` |
-
-**Cizí jména:** často **nesklonná** v češtině:
-- `Smith` → vokativ `Smith` (nikoli „Smithe“).
-- `Hugo` → vokativ `Hugo` (nikoli „Hugu“).
-- `Lee` → vokativ `Lee`.
-
-Pre-scan kategorie `vokativ` je **warning**, **auto_safe = false**. Vždy
-ručně ověř, zda jméno je české (sklonné) nebo cizí (nesklonné).
+- *pane Nováku, pane Svobodo, pane Hájku, pane Kováři, pane doktore, pane
+  řediteli, pane předsedo, kolego Nováku*. Po *pane* je v 5. pádě **i příjmení**.
+- Příjmení tvaru přídavného jména se nemění: *pane Novotný, pane Krejčí*.
+- *paní Nováková* se nemění, obecné jméno ano: *paní ředitelko, paní doktorko*.
+- Křestní jména: *Petře, Tomáši, Honzo, Jano, Lucie, Dagmar*.
+- **Cizí příjmení na souhlásku se skloňují také** (IJP): *pane Browne, pane
+  Smithe* i *Smithi*. Nesklonné *pane Smith* dej jako 🟡 s návrhem *Smithe*.
+- Cizí jména na samohlásku mají 5. pád stejný: *pane Hugo, pane Verdi, pane Goethe, pane Lee*.
 
 ---
 
-## 14. Bě / bje, vě / vje, pě, mě
+## 14. Bě / bje, vě / vje
 
-**Pravidlo:** Píšeme **bě, vě, pě, mě** (jedno písmeno), pokud je to **kořen
-slova nebo jeho odvozenina**. Píšeme **bje, vje, pje** (dvě písmena), pokud
-je `b/v/p` součástí předpony **ob-, v-, p-**, oddělené od `j` (etymologicky
-hranice slova).
-
-| bě (kořen) | bje (předpona + jev) |
-|------------|----------------------|
-| `oběd` | `objem`, `objet` |
-| `obejít` | `objev` |
-| | `objekt` |
-| `běh` | `vběhnout` |
-
-**Vě / vje:**
-
-| vě (kořen) | vje (předpona + jev) |
-|------------|----------------------|
-| `věda` | `vjezd` |
-| `věc` | `vjem` |
-| `věřit` | `vjelo` |
-
-**Mě / mně:** _viz #2_.
+**-bje-, -vje-** se píše jen na švu předpony *ob-, v-* a kořene na *j*: *objem,
+objet, objev, objednat, objekt, vjezd, vjem, vjet*. Jinde **bě, vě, pě**: *běh,
+oběd, oběť, věda, věc, vběhnout, pěna*.
 
 ---
 
 ## 15. Zdvojené souhlásky
 
-**Pravidlo:** Píšeme dvě stejné souhlásky tam, kde je v kořenu nebo na
-hranici předpony/přípony.
+Zdvojené **nn**: přídavné jméno s *-ní/-ný* od základu na *n*: *den → denní,
+cena → cenný, povinen → povinnost, ráno → ranní, kámen → kamenný*. Jedno *n*:
+*vina → vinen*, *vinný* (od *víno* i *vina*) má dvě; *cený* neexistuje.
 
-| Slovo | Vysvětlení |
-|-------|-----------|
-| `oddat` | `od-` + `dát` |
-| `denní` | `den-` + `-ní` (s vloženým -n-) |
-| `roční` | `rok-` + `-ní` |
-| `bezzubý` | `bez-` + `zubý` |
-| `rozzlobit` | `roz-` + `zlobit` |
-| `přizpůsobit` | `při-` + `způsobit` |
-| `mladší` | jen jedno `š` (komparativ) |
-| `nejjasnější` | `nej-` + `jasnější` (zde nezdvojené, jen samostatné prefixy) |
-
-**Pozor na chybu:** `mladí`, ne `mladdí`. `tichý`, ne `tichchý`. `vyšší`,
-ne `vyšsí`. Většinou jde o **zvukové** zdvojení, ne psané.
+Na švu předpony: *oddělit, poddaný, bezzubý, rozzlobit, nejjasnější*.
+Stupňování: *vyšší, nižší*.
 
 ---
 

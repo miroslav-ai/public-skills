@@ -36,11 +36,9 @@ výrazů.
 | Chybně | Správně |
 |--------|---------|
 | `§123` | `§ 123` |
-| `§ .123` | `§ 123` |
-| `§123/2024` | `§ 123/2024` |
 
 **Více paragrafů – výčet:**
-- `§§ 100 až 110` (NBSP mezi § a 100 i mezi 110 a koncem).
+- `§§ 100 až 110` (NBSP za `§§`).
 - `§ 100 odst. 1, § 101 odst. 2` (každý § samostatně).
 - `§ 100–110` (s pomlčkou bez mezer pro rozsah).
 
@@ -80,7 +78,7 @@ zákon č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů
 - Číslo zákona + lomítko + rok bez mezer: `262/2006`.
 - Mezera + `Sb.`
 - Čárka + krátké jméno zákona (kurzívou nebo bez, podle úzu).
-- Čárka + `ve znění pozdějších předpisů` (často jen `, v.z.p.p.` v poznámkách).
+- Čárka + `ve znění pozdějších předpisů` (v poznámkách i `ve znění p. p.`).
 
 **Speciální sbírky:**
 - `1/1993 Sb.` – Ústava ČR.
@@ -124,7 +122,8 @@ Méně časté senáty (Tcu, Tpjn) jsou v detektoru zachyceny také.
 |--------|---------|
 | `č.j.` | `č. j.` |
 | `čj.` | `č. j.` (preferovaně) _nebo_ `čj.` (zkratka přípustná) |
-| `čj. 123-2024-MS` | `č. j. 123/2024-MS` (mezera + lomítko) |
+
+Samotné číslo za `č. j.` neměň, jeho tvar určuje úřad.
 
 ---
 
@@ -222,7 +221,7 @@ vynechává (`ad hoc`, `de facto`). Sjednoť v jednom dokumentu.
 | `§` | paragraf |
 | `Sb.` | Sbírka zákonů |
 | `Sb. m. s.` | Sbírka mezinárodních smluv |
-| `Ú. l.` | Úřední list (před rokem 1968) |
+| `Ú. l.` | Úřední list (starší předpisy) |
 | `příl.` | příloha |
 | `pozn.` | poznámka |
 | `pozn. p. č.` | poznámka pod čarou číslo |
@@ -236,8 +235,8 @@ vynechává (`ad hoc`, `de facto`). Sjednoť v jednom dokumentu.
 | `usn.` | usnesení |
 | `r.` | rozhodnutí |
 | `z.` | zákon (jen v poznámkách / citacích) |
-| `v.z.p.p.` | ve znění pozdějších předpisů (zkráceně) |
-| `t.č.` | tohoto čísla _nebo_ toho času (kontext) |
+| `ve znění p. p.` | ve znění pozdějších předpisů (zkráceně) |
+| `t. č.` | toho času |
 | `čj.` / `č. j.` | číslo jednací |
 | `sp. zn.` | spisová značka |
 | `t. r.` | toho roku |
@@ -268,11 +267,9 @@ jakoby byly vlastním názvem:
 | **GDPR** | nařízení EU 2016/679 |
 | **ZoU** | zákon o účetnictví (zákon č. 563/1991 Sb.) |
 | **AZ** | autorský zákon (zákon č. 121/2000 Sb.) |
-| **ZVZ** | zákon o veřejných zakázkách (zákon č. 134/2016 Sb.) |
+| **ZZVZ** | zákon o zadávání veřejných zakázek (zákon č. 134/2016 Sb.) |
 | **EŘ** | exekuční řád (zákon č. 120/2001 Sb.) |
 | **IZ** | insolvenční zákon (zákon č. 182/2006 Sb.) |
-| **ZSŘ** | zákon o střetu zájmů |
-| **ZP** | _někdy_ zákon o pozemních komunikacích – kolize zkratek, raději rozepiš |
 
 **Pravidlo:** Při prvním výskytu uveď plnou citaci s číslem ve Sb. a zkratkou
 v závorce; dále jen zkratka.
@@ -329,8 +326,8 @@ o ochraně fyzických osob v souvislosti se zpracováním osobních údajů (GDP
 **Mezinárodní smlouva:**
 
 ```
-Vídeňská úmluva o smluvním právu, 23. května 1969, vyhlášená jako sdělení FMZV
-č. 15/1988 Sb.
+Vídeňská úmluva o smluvním právu, 23. května 1969, vyhláška ministra
+zahraničních věcí č. 15/1988 Sb.
 ```
 
 ---
@@ -343,10 +340,11 @@ Vídeňská úmluva o smluvním právu, 23. května 1969, vyhlášená jako sdě
 |----------|---------|
 | `žalobce` / `žalobkyně` | občanské soudní řízení (OSŘ) |
 | `žalovaný` / `žalovaná` | občanské soudní řízení |
-| `navrhovatel` / `navrhovatelka` | správní řízení (SŘ) |
+| `navrhovatel` / `navrhovatelka` | nesporná a jiná řízení zahajovaná návrhem |
+| `žadatel` / `žadatelka` | správní řízení o žádosti |
 | `účastník` | obecně, správní řízení |
 | `obžalovaný` / `obžalovaná` | trestní řízení |
-| `obviněný` / `obviněná` | trestní řízení, do podání obžaloby |
+| `obviněný` / `obviněná` | trestní řízení, do nařízení hlavního líčení |
 | `poškozený` / `poškozená` | trestní řízení |
 | `oprávněný` / `oprávněná` | exekuční řízení |
 | `povinný` / `povinná` | exekuční řízení |
@@ -368,9 +366,10 @@ Vídeňská úmluva o smluvním právu, 23. května 1969, vyhlášená jako sdě
 **Jména konkrétních zákonů, smluv, soudů:**
 - `Ústava ČR` – velké Ú.
 - `Listina základních práv a svobod` – velké L.
-- `Občanský zákoník` (při použití jako vlastní název) – velké O; ale v běžné prozaické zmínce: `občanský zákoník` – malé o.
+- `občanský zákoník`, `trestní řád`, `zákon o obchodních korporacích` – malým, i v citaci předpisu.
 - `Nejvyšší soud`, `Ústavní soud` – velké N, Ú (oficiální názvy).
-- `obecný soud`, `okresní soud v Praze 1` – malé o (obecný popis).
+- `Okresní soud v Ostravě`, `Krajský soud v Brně` – velké první písmeno (název konkrétního soudu).
+- `okresní soudy`, `soud prvního stupně` – malým (obecně).
 
 **Funkce, instituce:**
 - `Ministerstvo spravedlnosti` – velké M (oficiální název).
@@ -392,7 +391,7 @@ Vídeňská úmluva o smluvním právu, 23. května 1969, vyhlášená jako sdě
 **Měnové částky:**
 - `1 000 Kč`, `1 000 000 Kč` (mezery oddělující tisíce, NBSP).
 - `100 000 Kč včetně DPH` – slovní upřesnění s mezerou.
-- `slovem: jednomilion korun českých` – slovní vyjádření za závorkami nebo dvojtečkou.
+- `slovy: jeden milion korun českých` – slovní vyjádření za závorkami nebo dvojtečkou.
 
 ---
 

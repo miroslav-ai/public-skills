@@ -17,8 +17,8 @@ Reference pro **akademické, odborné a právnické publikační** texty: in-tex
 odkazy, seznam literatury, citace judikatury, citace internetových zdrojů.
 
 Norma **ČSN ISO 690:2022** (Informace a dokumentace – Pravidla pro
-bibliografické odkazy a citace informačních zdrojů) je závazná pro vědecké
-texty v ČR.
+bibliografické odkazy a citace informačních zdrojů) je v ČR nejběžnější
+základ citačních stylů. Přednost mají pokyny časopisu nebo školy.
 
 ---
 
@@ -146,7 +146,7 @@ NOVÁK, Jan. Aktuální vývoj v civilním procesu [online]. Praha: Justice.cz, 
 - `[online]` v hranatých závorkách za názvem.
 - Místo + vydavatel (nebo provozovatel webu).
 - `[cit. RRRR-MM-DD]` – datum poslední návštěvy v ISO formátu.
-- `Dostupné z:` + URL bez tečky na konci, ale s tečkou za URL.
+- `Dostupné z:` + URL.
 
 ---
 
@@ -230,7 +230,7 @@ University Press, 2020.
 
 ## 6. Citace právních předpisů a judikatury
 
-### Předpis ve sběrníku
+### Předpis ve sbírce
 
 ```
 Zákon č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.
@@ -253,7 +253,7 @@ V právnické literatuře se uvádějí v samostatné kapitole „Judikatura“
 
 ```
 Vídeňská úmluva o smluvním právu, otevřená k podpisu 23. května 1969,
-vyhlášená sdělením FMZV č. 15/1988 Sb.
+vyhláška ministra zahraničních věcí č. 15/1988 Sb.
 
 Nařízení Evropského parlamentu a Rady (EU) 2016/679 ze dne 27. dubna 2016
 (GDPR).
@@ -287,7 +287,7 @@ Automaticky generované citace **vždy zkontroluj**:
 
 | Časté chyby z generátorů | Co opravit |
 |--------------------------|------------|
-| Anglický oddělovač desetinných míst (`vol. 31, no. 3`) | Sjednotit na CZ úzus (`roč. 31, č. 3`) |
+| Anglické údaje o ročníku a čísle (`vol. 31, no. 3`) | Sjednotit na CZ úzus (`roč. 31, č. 3`) |
 | Mezery místo NBSP | Vložit NBSP před `s.`, `roč.`, `č.` |
 | Spojovník místo pomlčky v rozsazích | `100–110` |
 | Chybějící DOI / chybný DOI | Doplnit / ověřit |
@@ -316,6 +316,5 @@ kontroly proveď sémanticky.
 
 - **ČSN ISO 690:2022** – Informace a dokumentace. Pravidla pro
   bibliografické odkazy a citace.
-- **Vyhláška AV ČR č. j. ÚVT-2017-12** – pro publikace v rámci akademie.
 - **CitacePRO** (citacepro.com) – online generátor; vždy zkontrolovat.
 - **Generátor citací MU** (citace.muni.cz) – alternativní generátor.
