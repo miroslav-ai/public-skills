@@ -28,7 +28,10 @@ except ImportError:
 MECHANISMS = {"skill", "scheduled_task", "connector_workflow", "script", "parallel_runs", "project"}
 TOOL_TYPES = {"connector", "system", "library", "none"}
 ACCESS_STATES = {"confirmed", "blocked", "unconfirmed"}
-GATE_REASONS = {"regulatory", "irreversible", "adversarial", "novel judgement", "novel_judgement"}
+GATE_REASONS = {"regulatory", "irreversible", "adversarial", "novel judgement", "novel_judgement",
+                "regulace", "regulator", "ze zákona", "nevratn", "protistran", "nový úsudek", "odborný úsudek"}
+CADENCE = ("day", "week", "month", "quarter", "year", "hour", ":", "daily", "morning",
+           "každ", "denně", "týdně", "měsíčně", "čtvrtlet", "ročně", "hodin")
 VAGUE = {"the team", "team", "the group", "someone", "us", "we", "tbd", "n/a", "-", "owner", "role",
          "tým", "někdo", "kancelář", "vedení"}
 REQUIRED = ["name", "mechanism", "one_liner", "trigger", "steps", "outputs", "success_criteria"]
@@ -79,13 +82,22 @@ def _placeholder(node):
 
 def validate(spec_doc, label):
     errors, warnings = [], []
-    spec = spec_doc.get("automation", spec_doc)
+    spec = spec_doc.get("automation", spec_doc) if isinstance(spec_doc, dict) else None
     if not isinstance(spec, dict):
         return [f"{label}: top level should be a mapping, optionally under 'automation:'"], []
 
     for field in REQUIRED:
         if not spec.get(field):
             errors.append(f"missing required field: {field}")
+
+    for field in ("inputs", "steps", "human_checkpoints", "outputs", "tools_and_data", "edge_cases",
+                  "success_criteria", "test_prompts"):
+        if spec.get(field) and not isinstance(spec[field], list):
+            errors.append(f"'{field}' should be a list, one item per '- ' line")
+            spec = {**spec, field: []}
+    trigger = spec.get("trigger")
+    if trigger and not (isinstance(trigger, dict) and trigger.get("when")):
+        errors.append("trigger needs a 'when': request phrases, a schedule or a system event")
 
     mech = str(spec.get("mechanism", "")).strip()
     if mech and mech not in MECHANISMS:
@@ -140,7 +152,7 @@ def validate(spec_doc, label):
         warnings.append("a script isn't prompted — test it with fixture files instead of test_prompts")
     if mech == "scheduled_task":
         when = _text(spec.get("trigger", "")).lower()
-        if not any(k in when for k in ("day", "week", "month", "hour", ":", "monday", "friday", "daily", "morning")):
+        if not any(k in when for k in CADENCE):
             warnings.append("scheduled_task trigger doesn't state a cadence")
     if mech in ("skill", "scheduled_task", "parallel_runs") and not spec.get("human_checkpoints"):
         warnings.append("no human checkpoint at all. If nothing needs approval, say why — an empty "
@@ -162,6 +174,9 @@ def validate(spec_doc, label):
             f"plain text, so access can't be verified. Use: "
             f"- name: <tool>, type: connector|system|library|none, access: confirmed|blocked|unconfirmed"
         )
+    if not tools:
+        warnings.append("no tools_and_data, so nobody can tell which access this needs. List each tool, "
+                        "or one entry with type: none if it needs nothing")
     for t in tools:
         if not isinstance(t, dict):
             continue
@@ -265,6 +280,16 @@ def selftest():
          not no_error_about(variant(lambda s: s["tools_and_data"][0].update(access="blocked")), "BLOCKED")),
         ("a vague Czech approver is caught",
          not no_error_about(variant(lambda s: s["human_checkpoints"][0].update(approves="tým")), "not a person")),
+        ("a Czech cadence and gate reason are recognised",
+         variant(lambda s: (s.update(mechanism="scheduled_task", trigger={"when": "každé pondělí ráno"}),
+                            s["human_checkpoints"][0].update(why="nevratné rozhodnutí"))) == ([], [])),
+        ("a file that isn't a mapping is an error, not a crash", bool(validate(["a"], "t")[0])),
+        ("steps written as one string are an error",
+         not no_error_about(variant(lambda s: s.update(steps="Read and write")), "should be a list")),
+        ("a trigger without 'when' is an error",
+         not no_error_about(variant(lambda s: s.update(trigger={"when": None, "x": 1})), "needs a 'when'")),
+        ("missing tools_and_data is a warning",
+         any("no tools_and_data" in w for w in variant(lambda s: s.pop("tools_and_data"))[1])),
     ]
     ok = True
     for label, passed in checks:
@@ -291,7 +316,7 @@ def main(argv):
             print(f"No such file: {path}", file=sys.stderr)
             return 2
         try:
-            docs = [d for d in yaml.safe_load_all(p.read_text()) if d]
+            docs = [d for d in yaml.safe_load_all(p.read_text(encoding="utf-8")) if d]
         except yaml.YAMLError as e:
             print(f"{p.name}: invalid YAML — {e}", file=sys.stderr)
             return 2

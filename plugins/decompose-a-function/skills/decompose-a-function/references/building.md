@@ -20,7 +20,7 @@ You have a diagnosed task list. Rank it so only the worth-it work reaches the bu
 
 **Automation value** — how much *real* time the automation frees, not how fast the model is:
 
-> value ≈ effort-share × (1 − 1 ÷ band-multiplier)
+> value ≈ effort-share × (1 − 1 ÷ multiplier)   (a *draft → approve* task counts as Middle at most)
 
 The `(1 − 1/m)` term is the fraction of that task's time the automation actually saves. It's honest by
 construction: High (m=30) ≈ 0.97, Middle (2.5) ≈ 0.60, Flat (1) = 0, **Tail (0.7) ≈ −0.43**. Flat work
@@ -113,44 +113,10 @@ irreversible / adversarial / novel judgement). "The team" is not an owner.
 
 ## 5. The build-spec schema (feeds skill-creator)
 
-For each automation you're building, emit this block. The fields map 1:1 onto skill-creator's intake
-(what it does, when it triggers, output format, inputs, tools, edge cases, test cases), so it can be
-pasted in or read directly. Keep it filled and concrete — no placeholders in the delivered version.
-
-```yaml
-automation:
-  name: <short-kebab-name>              # → skill folder / task name
-  mechanism: skill                     # skill | scheduled_task | connector_workflow | script | parallel_runs | project
-  one_liner: <what it does, one sentence>          # → skill-creator description (what)
-  trigger:
-    when: <request phrase(s) | schedule | system event>   # → skill-creator description (when)
-  inputs:
-    - name: <input>
-      source: <user paste | Drive | Gmail | connector | file>
-  steps:
-    - <step 1, verb-first>
-    - <step 2>
-  human_checkpoints:
-    - after: <step>
-      approves: <a named person, not a group>
-      why: <regulatory | irreversible | adversarial | novel judgement>
-  outputs:
-    - name: <output>
-      format: <doc | table | message | file | json>
-  tools_and_data:
-    - name: <tool or system>
-      type: connector                   # connector | system | library | none
-      access: unconfirmed               # confirmed | unconfirmed | blocked — see below
-  edge_cases:
-    - case: <messy input / missing data / low confidence>
-      handling: <stop and ask | escalate to owner | skip and log>
-  success_criteria:
-    - <testable "good" condition>
-  test_prompts:
-    - <realistic user prompt 1>
-    - <realistic user prompt 2>
-  value_note: <why it's worth building — effort-share, band, frequency>
-```
+For each automation you're building, copy `assets/spec.template.yaml` and fill it in. The fields map
+1:1 onto skill-creator's intake (what it does, when it triggers, output format, inputs, tools, edge
+cases, test cases), so the file can be handed over directly. Keep it concrete, with no placeholders in
+the delivered version. `assets/example-tier1-reply.spec.yaml` is a filled one for a skill.
 
 **`access` is the field that keeps the plan honest.** Write `confirmed` only when you've seen the
 tool working in this session or the person has told you it's connected and cleared for this data;
@@ -158,61 +124,7 @@ tool working in this session or the person has told you it's connected and clear
 isn't allowed (a client-data policy counts). The checker errors on `blocked` or a missing value and
 warns on `unconfirmed`, so a spec can't quietly promise a connector nobody has.
 
-**Worked example — "draft replies to common support tickets":**
-
-```yaml
-automation:
-  name: draft-tier1-reply
-  mechanism: skill
-  one_liner: Drafts a first-pass reply to a common support ticket, grounded in the account's context and the KB.
-  trigger:
-    when: '"draft a reply to this ticket", or a new tier-1 ticket landing in the queue'
-  inputs:
-    - name: ticket text
-      source: user paste or helpdesk connector
-    - name: account context
-      source: CRM connector
-    - name: known answers
-      source: knowledge-base Drive folder
-  steps:
-    - Classify the ticket against the common-issue list
-    - Pull the account's plan, recent tickets, and entitlements
-    - Retrieve the matching KB answer(s)
-    - Draft a reply in house tone with the specific account details filled in
-    - Attach the sources it used
-  human_checkpoints:
-    - after: draft the reply
-      approves: tier-1 agent
-      why: novel judgement — agent owns the customer-facing send
-  outputs:
-    - name: draft reply
-      format: message
-  tools_and_data:
-    - name: helpdesk
-      type: connector
-      access: confirmed
-    - name: CRM
-      type: connector
-      access: confirmed
-    - name: knowledge-base folder
-      type: system
-      access: confirmed
-  edge_cases:
-    - case: ticket doesn't match any known issue
-      handling: stop and flag for the agent instead of guessing
-    - case: angry / escalation language detected
-      handling: route to the escalation queue, don't draft
-  success_criteria:
-    - Draft needs only light edits for >70% of common tickets
-    - Never sends on its own — always leaves a draft for the agent
-  test_prompts:
-    - "Draft a reply to this ticket: 'I was charged twice this month.'"
-    - "Customer says their export is failing — draft a first reply."
-  value_note: ~30% of tier-1 effort, Middle band (2.5×), high volume — the biggest realistic win here.
-```
-
-Run `scripts/validate_spec.py <file>` over every spec before it leaves your hands. The blank schema
-is `assets/spec.template.yaml`; `assets/example-tier1-reply.spec.yaml` is a filled one to copy.
+Run `scripts/validate_spec.py <file>` over every spec before it leaves your hands.
 
 **Worked example — a script, not an agent** (deterministic, high volume, exact correctness required):
 
@@ -237,6 +149,10 @@ automation:
   outputs:
     - name: mismatch report
       format: table
+  tools_and_data:
+    - name: close folder
+      type: system
+      access: confirmed
   edge_cases:
     - case: a file is missing or its columns changed
       handling: stop and report which file, don't partially reconcile
@@ -300,8 +216,9 @@ can actually exercise it — one document a week, not forty a day.
 
 ```
 # Automation plan — <function / work>
-**Honest read:** following this plan, blended ≈ N–M× (a range — the weights are estimates). Building M automations; keeping K on the human side.
-Read three ways: automate everything blindly ≈ A× · follow this plan ≈ B× · also stop doing the tail work ≈ C×.   ← only when there's tail work
+**Honest read:** following this plan, blended ≈ N–M× (a range — the weights are estimates). Counts only the builds below. Saves about X–Y of Z hours a week (when the hours are known).
+Building M automations; keeping K on the human side.
+Compare: automate everything blindly ≈ A× · follow this plan ≈ B× · later, with every candidate built ≈ C× · also stop doing the tail work ≈ D×.   ← only the ones that differ
 <one line on the goal and the single biggest opportunity>
 
 ## Worth automating — the shortlist

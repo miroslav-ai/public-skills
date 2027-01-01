@@ -84,7 +84,7 @@ Six moments where people change their minds. The reasoning behind each lives in 
 | Beat | Reach for it when | Why it lands |
 |---|---|---|
 | **The capped multiplier** (`method.md` §3) | Someone says AI will 10× the team | Show the maths: making the high-leverage tasks instant barely moves the blend. It's arithmetic, not opinion, so it doesn't get argued with |
-| **Less automation, higher number** (`method.md` §3, three readings) | Someone asks "why not just automate all of it?" | Put the blind reading next to the plan's. The plan wins by automating *less*, and stopping the tail work beats both. Nobody expects that, which is why it sticks |
+| **The number you can't bank** (`method.md` §3, other readings) | Someone asks "why not just automate all of it?" | Put the blind reading next to the plan's. The gap is unreviewed drafts, blocked data and calls nobody may hand over. Then show what clearing one blocker, or stopping the tail work, would add |
 | **The negative tail** (`method.md` §2) | Enthusiasm is running ahead of the evidence | Naming a task in *their* function where automation would cost more than it saves is what makes every other recommendation credible |
 | **The access wall** (`claude-capabilities.md` §1) | A good candidate stalls on a missing connector | It reframes automation as a permissions problem — usually true, and usually actionable by someone in the room |
 | **The gate that isn't** (`method.md` §4) | An approval step is proposed for high-volume work | Ask whether that person could really check forty a day. The silence does the teaching |

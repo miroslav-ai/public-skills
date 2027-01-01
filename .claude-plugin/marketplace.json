@@ -23,7 +23,7 @@
     {
       "name": "decompose-a-function",
       "source": "./plugins/decompose-a-function",
-      "description": "Decides which parts of a job, team or process go to AI and which stay human, then builds the top ones as skills, scheduled tasks, connector workflows or scripts. Use for \"what could AI take over in my work\", \"what should stay human\", automations for a client, an AI workshop; Czech „co z mé práce automatizovat“, „co může převzít AI“, „AI workshop pro kancelář“. Not for refactoring code, tracker tickets, pricing a build, an already specified skill (skill-creator) or slides (presentation-studio)."
+      "description": "Helps automate, build and improve workflows: finds what AI can take over and what stays human, builds it and runs it, and fixes automations that disappoint. Use for \"automate this\", \"improve this workflow\", \"what could AI take over\", \"how many hours would AI save us\", an AI workshop; Czech „zautomatizuj“, „zlepši proces“, „co může převzít AI“. Not for refactoring code, tracker tickets, pricing a build, a fully specified skill (skill-creator) or slides (presentation-studio)."
     }
   ]
 }

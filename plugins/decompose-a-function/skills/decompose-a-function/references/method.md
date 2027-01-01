@@ -41,64 +41,62 @@ Each task *i* has an effort share `w_i` (normalise so they sum to 1) and a band 
 
 > blended = 1 ÷ Σ( w_i ÷ m_i )
 
-The intuition: the slowest, human-heavy tasks dominate the denominator, so they *cap* the
-blend no matter how fast the high-leverage work gets. That cap is the honest headline.
+Two rules decide each task's `m_i` in the headline:
+
+- **Only what this plan builds gets faster.** That is the shortlist (top three by default). Blocked
+  tasks, candidates below the cut, skipped work and human-only work count at 1×.
+- **A draft is never faster than Middle.** However quickly the agent writes it, a person still
+  reads and signs it, so a *draft → approve* task in the High band counts at 2.5×, not 30×.
+
+The slowest, human-heavy tasks dominate the denominator, so they *cap* the blend no matter how fast
+the high-leverage work gets. That cap is the honest headline.
 
 **Worked example — tier-1 support** (weights are relative; they get normalised):
 
-| Task | Bucket | Band | Weight | share ÷ m |
-|---|---|---|---|---|
-| Triage & route tickets | agent | High (30) | 3 | 0.0077 |
-| Pull account context | agent | High (30) | 2 | 0.0051 |
-| Draft replies to common tickets | draft | Middle (2.5) | 4 | 0.1231 |
-| Update knowledge base | draft | Middle (2.5) | 1 | 0.0308 |
-| Handle escalations & complaints | human | Flat (1) | 2 | 0.1538 |
-| Approve refunds over threshold | human | Flat (1) | 1 | 0.0769 |
+| Task | Bucket | Band | Weight | In the plan | share ÷ m |
+|---|---|---|---|---|---|
+| Triage & route tickets | agent | High | 3 | built, 30 | 0.0077 |
+| Draft replies to common tickets | draft | Middle | 4 | built, 2.5 | 0.1231 |
+| Pull account context | agent | High | 2 | built, 30 | 0.0051 |
+| Update knowledge base | draft | Middle | 1 | below the cut, 1 | 0.0769 |
+| Handle escalations & complaints | human | Flat | 2 | human, 1 | 0.1538 |
+| Approve refunds over threshold | human | Flat | 1 | human, 1 | 0.0769 |
 
-Total weight = 13. Σ(share ÷ m) ≈ 0.397, so the arithmetic gives 2.52. Note *why* it lands near
-2.5 and not 30: the escalations and refunds (23% of effort, human-only, 1×) plus the drafting
-middle carry the denominator. Speeding triage from good to instant barely moves the blend. The
-ceiling is set by how much must stay human.
+Total weight = 13. Σ(share ÷ m) ≈ 0.444, so the arithmetic gives 2.25. Note *why* it lands there
+and not at 30: the work that stays human (23% of effort) plus the drafting carry the denominator.
+Speeding triage from good to instant barely moves the blend.
 
-`scripts/decompose.py analyze` does all of this — the blend, the range, the sensitivity, and the
-band mix — so run it rather than working the arithmetic by hand mid-conversation.
+**Report it as a range, "roughly 1.9–2.7×", not as 2.25×.** The weights are eyeballed and the bands
+are conventions. The engine halves and doubles each weight and also moves every band to its low and
+high end (Middle 2 and 3, High 20 and 50), then prints the widest result. In the example, halving
+the weight on escalations lifts the blend to ≈2.5×; doubling it drops it to ≈1.9×.
 
-**Now report it as a range — "roughly 2–3×" — not as 2.5×.** The weights are eyeballed and the
-band midpoints are conventions, so a decimal claims a precision the inputs can't support, and a
-decimal is exactly what gets quoted in a deck three months later. Show the room why: in the
-example above, halving the weight on escalations (2 → 1) lifts the blend to ≈2.9×; doubling it
-(2 → 4) drops it to ≈2.1×. One arguable weight swings the headline by a third.
+Two things fall out of the sensitivity, and both are worth saying in a session:
 
-Two things fall out of running the sensitivity properly, and both are worth saying in a session:
+- **The extremes drive the number, not the middle.** Triage (0.7× swing) and the human-only
+  escalations (0.6×) move it most. Leverage and accountability are the two ends of the same lever.
+- **The biggest task by effort is often inert.** "Draft replies" carries the largest weight here and
+  moves the blend by 0.1×, because its speed-up already sits near the blend. Rooms spend most of
+  their argument on exactly this kind of task. Redirect them.
 
-- **The extremes drive the number, not the middle.** The high-band triage task moves the blend
-  exactly as much as the human-only escalations do (±0.8× each). Leverage and accountability are
-  the two ends of the same lever.
-- **The biggest task by effort is often inert.** "Draft replies" carries the largest single weight
-  in this example and moves the blend by 0.01×, because Middle-band work already sits near the
-  blended value. Rooms spend most of their argument on exactly this kind of task. Redirect them.
+**Hours beat multipliers.** When the person can say roughly how long the function takes, put it in
+`hours_per_week`: the report then gives the saving in hours a week, in total and per task.
 
-### Three readings of the same number
+### Other readings of the same number
 
-The formula above uses each task's band. That is a *blind* reading: it assumes an agent is pointed
-at every task, including the tail work that comes back slower than it went out. The plan doesn't do
-that — it skips tail work and keeps human-only work human — so the engine reports three readings:
-
-| Reading | What each task's time is divided by | What it tells the room |
+| Reading | What gets faster | What it tells the room |
 |---|---|---|
-| **Automate everything blindly** | its band multiplier, tail included (0.7×) | what you'd get without the diagnosis |
-| **Follow this plan** (the headline) | its band if the plan builds it; **1×** if the plan skips it or keeps it human | what this plan delivers |
+| **Automate everything blindly** | every task at its raw band, tail included (0.7×), no review time | the number a vendor would quote |
+| **Follow this plan** (the headline) | only the shortlisted builds | what this plan delivers |
+| **Later, with every candidate built** | also the blocked tasks and those below the cut | what clearing the blockers is worth |
 | **Also stop doing the tail work** | as the plan, with tail-band work removed entirely | what redesign adds on top of automation |
 
-Worked on the regression fixture in `decompose.py` (one tail task, kept human): blindly ≈1.7×,
-the plan ≈1.9×, stop the tail work ≈3.2×. Two lessons fall out, and both are worth saying aloud.
-The plan beats blind automation *by automating less* — the tail was pulling the number down. And
-the biggest jump comes from work that stops happening, not work that gets faster, which is why
-"subtract the tail" is the first move on every report. With no tail work the first two readings
-match and the engine prints only the headline.
+The engine prints a reading only when it differs from the headline. On the law-firm example
+(`example --legal`): blindly ≈2.0×, the plan ≈1.4×, every candidate later ≈1.9×, the plan without the
+tail ≈1.5×. The gap between the plan and "later" is what the blocked conflict search and the two
+tasks below the cut are worth, which is the argument for clearing the access.
 
-The headline is always the plan's number. The blind number exists to show what the diagnosis
-saved; the subtracted one is a redesign scenario, not a promise.
+Quote only the plan's number as the result. The others are comparisons, not promises.
 
 To get *near* the top of the range you must **reshape**: subtract the tail entirely, push more
 work into the High band by redesigning the process around the agent, and run many agent

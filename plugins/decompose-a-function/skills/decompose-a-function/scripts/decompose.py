@@ -2,8 +2,8 @@
 """
 decompose.py — the deterministic core of the decompose-a-function skill.
 
-Everything here is arithmetic and rule-application: the blended multiplier (three
-readings of it), its sensitivity to the weights, value x feasibility ranking,
+Everything here is arithmetic and rule-application: the blended multiplier (and the
+other readings of it), its sensitivity to the weights, value x feasibility ranking,
 mechanism selection, and the honesty checks. Doing it by hand is how the number
 quoted in Phase 2 stops matching the one in Phase 5.
 
@@ -15,6 +15,7 @@ Usage:
 Input schema (JSON):
 {
   "function": "Customer support - tier 1",
+  "hours_per_week": 40,                # optional: what the whole function takes; adds hours to the report
   "tasks": [
     {
       "name": "Draft replies to common tickets",
@@ -23,14 +24,14 @@ Input schema (JSON):
       "weight": 4,                     # relative effort share; normalised for you
       "trigger": "ask" | "sched" | "event" | "bulk",   # default "ask"
       "deterministic": false,          # true => it's code, not an agent
-      "access": "ok" | "unconfirmed" | "blocked",       # can we reach the data today?
-      "owner": "",                     # required for human-only work
+      "access": "ok" | "unconfirmed" | "blocked",       # default "unconfirmed"
+      "owner": "",                     # who decides (human) or approves (draft)
       "volume": "low" | "high"         # high volume stresses approval gates
     }
   ]
 }
 
-"confirmed" is accepted as a synonym for "ok", so the task file and the build-spec
+name, bucket and band are required. "confirmed" is accepted as a synonym for "ok", so the task file and the build-spec
 (validate_spec.py) can share one vocabulary. Unknown values are rejected rather than
 guessed at: a typo in "access" used to land a blocked task on the build-now list.
 
@@ -45,49 +46,59 @@ from pathlib import Path
 # --- Constants shared with references/method.md -----------------------------------
 
 BANDS = {
-    "high": {"label": "High 20-50x", "m": 30.0},
-    "mid":  {"label": "Middle 2-3x", "m": 2.5},
-    "flat": {"label": "Flat ~1x",    "m": 1.0},
-    "tail": {"label": "Tail 0.7x",   "m": 0.7},
+    "high": {"label": "High 20-50x", "m": 30.0, "lo": 20.0, "hi": 50.0},
+    "mid":  {"label": "Middle 2-3x", "m": 2.5, "lo": 2.0, "hi": 3.0},
+    "flat": {"label": "Flat ~1x",    "m": 1.0, "lo": 1.0, "hi": 1.0},
+    "tail": {"label": "Tail 0.7x",   "m": 0.7, "lo": 0.5, "hi": 0.8},
 }
 BUCKETS = {"agent": "Agent does", "draft": "Agent drafts -> human approves", "human": "Human only"}
 TRIGGERS = {"ask": "on request", "sched": "on a schedule", "event": "system event", "bulk": "across many"}
 ACCESS = {"ok": "ok", "confirmed": "ok", "unconfirmed": "unconfirmed", "blocked": "blocked"}
 VOLUMES = {"low", "high"}
-VAGUE_OWNERS = {"", "the team", "team", "the group", "someone", "us", "we", "tbd", "n/a", "-"}
+VAGUE_OWNERS = {"", "the team", "team", "the group", "someone", "us", "we", "tbd", "n/a", "-",
+                "tým", "někdo", "kancelář", "vedení"}
 
 # A task is "inert" when its weight barely moves the headline. Relative to the largest
 # swing, because an absolute threshold stops firing as soon as the task list grows.
 INERT_FRACTION = 0.15
 
-# The three readings of the multiplier. "planned" is the headline; the other two exist
-# to show what the plan is protecting you from, and what redesign could add on top.
-SCENARIOS = ("blind", "planned", "subtracted")
+# The readings of the multiplier. "planned" is the headline; the others show what the plan
+# is protecting you from, and what later builds and redesign could add on top.
+SCENARIOS = ("blind", "planned", "full", "subtracted")
 
 
 # --- Core maths ------------------------------------------------------------------
 
-def effective_multiplier(task, scenario):
+def band_multiplier(task, point="m"):
     """
-    What this task's time is divided by under each reading.
+    The task's own speed-up. A draft is never faster than Middle: however quickly the agent
+    writes it, a person still reads and signs it, and that reading is the task's new length.
+    """
+    m = BANDS[task["band"]][point]
+    return min(m, BANDS["mid"][point]) if task["bucket"] == "draft" else m
 
-    blind      — every task is pointed at an agent at its band's multiplier, as if no one
-                 had run the diagnosis. Tail work comes back slower than it went out.
-    planned    — what following THIS plan does: tasks the analysis builds get their band,
-                 tasks it skips or keeps human stay as they are today (1x). Counting
-                 human-only tail work at 0.7x would claim the plan automates it; it doesn't.
+
+def effective_multiplier(task, scenario, point="m"):
+    """
+    What this task's time is divided by under each reading. None means the work is gone.
+
+    blind      — every task is pointed at an agent at its raw band, as if no one had run the
+                 diagnosis and nobody reviewed the drafts.
+    planned    — what following THIS plan does: only the shortlisted builds ("picked") get
+                 faster. Blocked tasks, those below the cut, skipped and human work stay at 1x.
+    full       — planned, plus every other candidate once it's unblocked and built.
     subtracted — planned, but tail-band work stops happening altogether. That is redesign,
                  not automation, and it's why "subtract the tail" is next move #1.
     """
-    if scenario == "subtracted" and task["band"] == "tail":
-        return None  # the work is gone
     if scenario == "blind":
-        return BANDS[task["band"]]["m"]
-    _, action, _ = mechanism_of(task)
-    return BANDS[task["band"]]["m"] if action == "build" else 1.0
+        return BANDS[task["band"]][point]
+    if scenario == "subtracted" and task["band"] == "tail":
+        return None
+    built = mechanism_of(task)[1] == "build" if scenario == "full" else task.get("picked")
+    return band_multiplier(task, point) if built else 1.0
 
 
-def blended(tasks, scenario="planned"):
+def blended(tasks, scenario="planned", point="m"):
     """blended = 1 / sum(share_i / m_i). Human-heavy tasks dominate the denominator."""
     live = [t for t in tasks if t["weight"] > 0]
     if not live:
@@ -95,7 +106,7 @@ def blended(tasks, scenario="planned"):
     total = sum(t["weight"] for t in live)
     denom = 0.0
     for t in live:
-        m = effective_multiplier(t, scenario)
+        m = effective_multiplier(t, scenario, point)
         if m is None:
             continue
         denom += (t["weight"] / total) / m
@@ -104,7 +115,8 @@ def blended(tasks, scenario="planned"):
 
 def sensitivity(tasks):
     """
-    Perturb each weight by half and double, and see how far the planned headline moves.
+    Perturb each weight by half and double, and move the bands to their low and high ends,
+    to see how far the planned headline moves.
 
     The perturbed numbers aren't the point. The point is that one arguable weight usually
     swings the blend more than any modelling choice — which is the argument for reporting
@@ -113,7 +125,8 @@ def sensitivity(tasks):
     base = blended(tasks)
     if base is None:
         return None
-    lo = hi = base
+    ends = [blended(tasks, point=p) for p in ("lo", "hi")]
+    lo, hi = min(base, *ends), max(base, *ends)
     drivers = []
     for i, t in enumerate(tasks):
         if t["weight"] <= 0:
@@ -139,8 +152,7 @@ def sensitivity(tasks):
 def value_of(task, total_weight):
     """Fraction of the FUNCTION's total time this frees if automated. Negative for tail work."""
     share = task["weight"] / total_weight if total_weight else 0.0
-    m = BANDS[task["band"]]["m"]
-    return share * (1.0 - 1.0 / m)
+    return share * (1.0 - 1.0 / band_multiplier(task))
 
 
 def feasibility_of(task):
@@ -231,6 +243,8 @@ def checks_for(tasks, total_weight):
         mech, action, _ = mechanism_of(t)
         if t["bucket"] == "human" and str(t.get("owner", "")).strip().lower() in VAGUE_OWNERS:
             warnings.append(f"'{t['name']}' is human-only with no named owner. 'The team' is not an answer.")
+        if t["bucket"] == "draft" and action == "build" and str(t["owner"]).strip().lower() in VAGUE_OWNERS:
+            warnings.append(f"'{t['name']}' needs approval but has no named approver. Set 'owner'.")
         if t.get("deterministic") and t["bucket"] in ("agent", "draft"):
             if mech.startswith("script"):
                 notes.append(
@@ -271,20 +285,23 @@ def checks_for(tasks, total_weight):
 def normalise(task):
     if "name" not in task or not str(task["name"]).strip():
         raise ValueError(f"every task needs a name (got {task!r})")
-    raw_access = str(task.get("access", "ok")).strip().lower()
+    for field, options in (("bucket", BUCKETS), ("band", BANDS)):
+        if not task.get(field):
+            raise ValueError(f"{task['name']}: no {field} (use {'/'.join(options)})")
+    raw_access = str(task.get("access") or "unconfirmed").strip().lower()
     try:
         weight = float(task.get("weight", 1))
     except (TypeError, ValueError):
         raise ValueError(f"{task['name']}: weight {task.get('weight')!r} isn't a number")
     t = {
         "name": task["name"],
-        "bucket": task.get("bucket", "agent"),
-        "band": task.get("band", "mid"),
+        "bucket": task["bucket"],
+        "band": task["band"],
         "weight": weight,
         "trigger": task.get("trigger", "ask"),
         "deterministic": bool(task.get("deterministic", False)),
         "access": ACCESS.get(raw_access, raw_access),
-        "owner": task.get("owner", ""),
+        "owner": task.get("owner") or "",
         "volume": str(task.get("volume", "low")).strip().lower(),
     }
     if t["bucket"] not in BUCKETS:
@@ -303,13 +320,26 @@ def normalise(task):
     return t
 
 
-def analyze(data):
-    tasks = [normalise(t) for t in data.get("tasks", [])]
+def analyze(data, top=3):
+    tasks, problems = [], []
+    for t in data.get("tasks", []):
+        try:
+            tasks.append(normalise(t))
+        except ValueError as e:
+            problems.append(str(e))
+    hours = data.get("hours_per_week")
+    if hours is not None and (isinstance(hours, bool) or not isinstance(hours, (int, float)) or hours <= 0):
+        problems.append(f"hours_per_week {hours!r} isn't a positive number")
+    if problems:
+        raise ValueError("\n  - ".join([""] + problems) if len(problems) > 1 else problems[0])
     if not tasks:
         raise ValueError("No tasks provided.")
     total = sum(t["weight"] for t in tasks)
     if total <= 0:
         raise ValueError("All weights are zero — give each task its rough share of the effort.")
+    candidates = [t for t in tasks if mechanism_of(t)[1] == "build" and not feasibility_of(t)[2]]
+    for t in sorted(candidates, key=lambda t: value_of(t, total), reverse=True)[:top]:
+        t["picked"] = True
     sens = sensitivity(tasks)
     warnings, notes = checks_for(tasks, total)
 
@@ -329,9 +359,12 @@ def analyze(data):
     scenarios = {s: blended(tasks, s) for s in SCENARIOS}
     if not any(t["band"] == "tail" for t in tasks):
         scenarios["subtracted"] = None  # nothing to subtract; don't print a duplicate number
+    if abs(scenarios["full"] - scenarios["planned"]) < 0.05:
+        scenarios["full"] = None  # the plan already builds everything buildable
 
     return {
         "function": data.get("function", "(unnamed function)"),
+        "hours_per_week": hours,
         "blended": sens["base"], "range": [sens["low"], sens["high"]],
         "scenarios": scenarios,
         "drivers": sens["drivers"], "inert": sens["inert"],
@@ -369,24 +402,41 @@ def _plain(lo, hi):
     return f"cuts the time by roughly {a}%" if a == b else f"cuts the time by roughly {a}–{b}%"
 
 
+def _hours(a):
+    """The saving in hours a week, or nothing when the function's hours weren't given."""
+    if not a["hours_per_week"]:
+        return ""
+    lo, hi = (round(a["hours_per_week"] * max(0, 1 - 1 / m)) for m in a["range"])
+    return f", about {lo}–{hi} of {a['hours_per_week']:g} hours a week" if lo != hi else \
+           f", about {hi} of {a['hours_per_week']:g} hours a week"
+
+
+def _frees(r, a):
+    """Share of the function's time a task frees, with hours when they're known."""
+    h = f" (~{r['value'] * a['hours_per_week']:.1f} h/wk)" if a["hours_per_week"] else ""
+    return f"{r['value']:+.0%}{h}"
+
+
 def _readings(a):
-    """The three readings, and one sentence on why they differ. Empty when they don't."""
+    """The other readings, and one sentence on why they differ. Empty when they don't."""
     s = a["scenarios"]
-    blind, planned, sub = s["blind"], s["planned"], s["subtracted"]
+    blind, planned, full, sub = s["blind"], s["planned"], s["full"], s["subtracted"]
     differs = blind is not None and planned is not None and abs(blind - planned) >= 0.05
-    if not differs and sub is None:
+    if not differs and full is None and sub is None:
         return []
     parts = [f"automate everything blindly ≈ {_x(blind)}", f"follow this plan ≈ {_x(planned)}"]
+    if full is not None:
+        parts.append(f"later, with every candidate built ≈ {_x(full)}")
     if sub is not None:
         parts.append(f"also stop doing the tail work ≈ {_x(sub)}")
-    lines = [("Read it three ways: " if len(parts) == 3 else "Compare: ") + " · ".join(parts) + "."]
+    lines = ["Compare: " + " · ".join(parts) + "."]
     why = []
     if differs and blind < planned:
         why.append("Blind automation scores lower because tail work comes back slower than it went out "
                    "— the plan leaves it alone.")
     elif differs and blind > planned:
-        why.append("Blind automation only scores higher by pretending the human-only work gets automated. "
-                   "It doesn't; that's the accountability line.")
+        why.append("Blind automation only scores higher by pretending everything gets built and nobody has to "
+                   "review or decide. That's the accountability line, not a saving.")
     if sub is not None:
         why.append("The last number is redesign, not automation: it's what happens if the tail work stops "
                    "existing, which is why subtracting it is the first move.")
@@ -401,18 +451,19 @@ def render(a, top=3):
     lo, hi = a["range"]
     L.append(f"# Automation plan — {a['function']}")
     L.append("")
-    L.append(f"**Honest read:** following this plan {_plain(lo, hi)} (blended ≈ {lo:.1f}–{hi:.1f}×; "
-             f"point estimate {a['blended']:.1f}×; the weights are eyeballed, so quote the range).")
+    L.append(f"**Honest read:** following this plan {_plain(lo, hi)}{_hours(a)} (blended ≈ {lo:.1f}–{hi:.1f}×; "
+             f"point estimate {a['blended']:.1f}×; the weights are eyeballed, so quote the range). "
+             f"Counts only the shortlist below.")
     L += _readings(a)
     drivers = [d for d in a["drivers"] if d["swing"] > 0][:2]
     if drivers:
         named = " and ".join(f"**{d['name']}** ({d['swing']:.1f}×)" for d in drivers)
-        L.append(f"Most sensitive to {named} — getting either weight wrong by half moves the result "
-                 f"more than any modelling choice. That sensitivity is the finding.")
+        L.append(f"Most sensitive to {named} — halving or doubling that weight moves the result "
+                 f"that far. Check those estimates first.")
     if a["inert"]:
         names = ", ".join(f"**{d['name']}**" for d in a["inert"][:2])
-        L.append(f"Barely moves it at all: {names}. Middle-band work sits close to the blend already, "
-                 f"so the biggest task by effort often isn't the one that sets the number — which is "
+        L.append(f"Barely moves it at all: {names}. Their speed-up sits close to the blend already; "
+                 f"the biggest task by effort often isn't the one that sets the number — which is "
                  f"where rooms waste their argument.")
     mix = ", ".join(f"{BANDS[b]['label'].split()[0]} {a['band_mix'][b]:.0%}"
                     for b in ("high", "mid", "flat", "tail") if a["band_mix"][b] > 0)
@@ -423,7 +474,7 @@ def render(a, top=3):
           "| # | Task | Frees | Feasibility | Mechanism |", "|---|---|---|---|---|"]
     for i, r in enumerate(a["build_now"][:top], 1):
         feas = r["feasibility"] + (f" — {'; '.join(r['friction'])}" if r["friction"] else "")
-        L.append(f"| {i} | {r['name']}{_flagstr(r)} | {r['value']:+.0%} | {feas} | {r['mechanism']} |")
+        L.append(f"| {i} | {r['name']}{_flagstr(r)} | {_frees(r, a)} | {feas} | {r['mechanism']} |")
     if not a["build_now"]:
         L.append("| — | *nothing clears the bar yet* | | | |")
     L.append("")
@@ -435,7 +486,7 @@ def render(a, top=3):
     if a["build_later"]:
         L += ["## Build later — real value, blocked", ""]
         for r in a["build_later"]:
-            L.append(f"- **{r['name']}** → *{r['mechanism']}*; frees {r['value']:+.0%}. "
+            L.append(f"- **{r['name']}** → *{r['mechanism']}*; frees {_frees(r, a)}. "
                      f"Blocked: {'; '.join(r['blockers'])}. Name who clears it.")
         L.append("")
 
@@ -498,12 +549,12 @@ def render_session(a):
 
     L += ["## 1. Land the honest number", "",
           f"Blended ≈ **{lo:.1f}–{hi:.1f}×** if they follow the plan — in plain words, it "
-          f"{_plain(lo, hi)}. Say the range, never a decimal."]
+          f"{_plain(lo, hi)}{_hours(a)}. Say the range, never a decimal."]
     s = a["scenarios"]
     if s["subtracted"] is not None:
-        L.append(f"Then the three readings: blind automation ≈ {_x(s['blind'])}, the plan ≈ "
-                 f"{_x(s['planned'])}, stop doing the tail work ≈ {_x(s['subtracted'])}. The gap between "
-                 f"the first two is what the diagnosis just saved them; the third is what redesign could add.")
+        L.append(f"Then the other readings: blind automation ≈ {_x(s['blind'])}, the plan ≈ "
+                 f"{_x(s['planned'])}, also stopping the tail work ≈ {_x(s['subtracted'])}. The first "
+                 f"counts work nobody may hand over or reach yet; the last is what redesign could add.")
     if a["drivers"]:
         d = a["drivers"][0]
         L.append(f"When someone argues a weight, use **{d['name']}** — it swings the result by "
@@ -580,13 +631,20 @@ def render_session(a):
 
 EXAMPLE = {
     "function": "Customer support - tier 1",
+    "hours_per_week": 40,
     "tasks": [
-        {"name": "Triage & route incoming tickets", "bucket": "agent", "band": "high", "weight": 3, "trigger": "event"},
-        {"name": "Pull account context for the reply", "bucket": "agent", "band": "high", "weight": 2},
-        {"name": "Draft replies to common tickets", "bucket": "draft", "band": "mid", "weight": 4, "volume": "high"},
-        {"name": "Update the knowledge base", "bucket": "draft", "band": "mid", "weight": 1, "trigger": "sched"},
-        {"name": "Handle escalations & complaints", "bucket": "human", "band": "flat", "weight": 2, "owner": "Support lead"},
-        {"name": "Approve refunds over threshold", "bucket": "human", "band": "flat", "weight": 1, "owner": "Support lead"},
+        {"name": "Triage & route incoming tickets", "bucket": "agent", "band": "high", "weight": 3, "trigger": "event",
+         "access": "ok"},
+        {"name": "Pull account context for the reply", "bucket": "agent", "band": "high", "weight": 2,
+         "access": "ok"},
+        {"name": "Draft replies to common tickets", "bucket": "draft", "band": "mid", "weight": 4, "volume": "high",
+         "access": "ok", "owner": "Support lead"},
+        {"name": "Update the knowledge base", "bucket": "draft", "band": "mid", "weight": 1, "trigger": "sched",
+         "access": "ok", "owner": "Support lead"},
+        {"name": "Handle escalations & complaints", "bucket": "human", "band": "flat", "weight": 2, "owner": "Support lead",
+         "access": "ok"},
+        {"name": "Approve refunds over threshold", "bucket": "human", "band": "flat", "weight": 1, "owner": "Support lead",
+         "access": "ok"},
     ],
 }
 
@@ -599,23 +657,31 @@ LEGAL_EXAMPLE = {
         {"name": "Search client and counterparty records for conflicts", "bucket": "agent", "band": "high",
          "weight": 2, "deterministic": True, "access": "blocked"},
         {"name": "Decide whether a conflict of interest exists", "bucket": "human", "band": "flat",
-         "weight": 1, "owner": "Mgr. Pavel Dvořák (managing partner)"},
+         "weight": 1, "owner": "Mgr. Pavel Dvořák (managing partner)",
+         "access": "ok"},
         {"name": "Identify the client and beneficial owners (AML)", "bucket": "draft", "band": "mid",
-         "weight": 2},
+         "weight": 2,
+         "access": "ok", "owner": "Ing. Tomáš Beneš (AML compliance officer)"},
         {"name": "Draft the engagement letter and power of attorney", "bucket": "draft", "band": "high",
-         "weight": 2},
+         "weight": 2,
+         "access": "ok", "owner": "JUDr. Eva Malá (matter partner)"},
         {"name": "Open the matter in the case-management system", "bucket": "agent", "band": "high",
          "weight": 1, "deterministic": True, "trigger": "event", "access": "unconfirmed"},
         {"name": "Chase the client for missing documents", "bucket": "agent", "band": "mid",
-         "weight": 1, "trigger": "sched"},
+         "weight": 1, "trigger": "sched",
+         "access": "ok"},
         {"name": "Draft time entries from calendar and email", "bucket": "draft", "band": "mid",
-         "weight": 3, "trigger": "sched", "volume": "high"},
+         "weight": 3, "trigger": "sched", "volume": "high",
+         "access": "ok", "owner": "JUDr. Eva Malá (matter partner)"},
         {"name": "Scope the matter with the client on the first call", "bucket": "human", "band": "flat",
-         "weight": 2, "owner": "JUDr. Eva Malá (matter partner)"},
+         "weight": 2, "owner": "JUDr. Eva Malá (matter partner)",
+         "access": "ok"},
         {"name": "Agree the fee estimate with the client", "bucket": "human", "band": "flat",
-         "weight": 1, "owner": "JUDr. Eva Malá (matter partner)"},
+         "weight": 1, "owner": "JUDr. Eva Malá (matter partner)",
+         "access": "ok"},
         {"name": "Untangle unusual ownership structures (trusts, offshore)", "bucket": "human", "band": "tail",
-         "weight": 1, "owner": "Ing. Tomáš Beneš (AML compliance officer)"},
+         "weight": 1, "owner": "Ing. Tomáš Beneš (AML compliance officer)",
+         "access": "ok"},
     ],
 }
 
@@ -623,20 +689,23 @@ LEGAL_EXAMPLE = {
 REGRESSION = {
     "function": "Regression fixture",
     "tasks": [
-        {"name": "Bespoke exceptions", "bucket": "human", "band": "tail", "weight": 2, "owner": "Ops lead"},
+        {"name": "Bespoke exceptions", "bucket": "human", "band": "tail", "weight": 2, "owner": "Ops lead",
+         "access": "ok"},
         {"name": "Sync two systems", "bucket": "agent", "band": "high", "weight": 2, "deterministic": True, "access": "blocked"},
-        {"name": "Draft the pack", "bucket": "draft", "band": "high", "weight": 3},
-        {"name": "Kickoff call", "bucket": "human", "band": "flat", "weight": 3, "owner": "AM"},
+        {"name": "Draft the pack", "bucket": "draft", "band": "high", "weight": 3, "access": "ok", "owner": "AM"},
+        {"name": "Kickoff call", "bucket": "human", "band": "flat", "weight": 3, "owner": "AM", "access": "ok"},
     ],
 }
 
 
-def _raises(data):
+def _problem(**changes):
+    """The error a one-task file gives with these fields changed (None removes one); "" if it's accepted."""
+    task = {"name": "x", "bucket": "agent", "band": "mid", **changes}
     try:
-        analyze(data)
-    except ValueError:
-        return True
-    return False
+        analyze({"tasks": [{k: v for k, v in task.items() if v is not None}]})
+    except ValueError as e:
+        return str(e)
+    return ""
 
 
 def selftest():
@@ -647,15 +716,15 @@ def selftest():
     lrep, lses = render(lg), render_session(lg)
     longer = analyze({"function": "x", "tasks": EXAMPLE["tasks"] +
                       [{"name": f"filler {i}", "bucket": "agent", "band": "mid", "weight": 1}
-                       for i in range(6)]})
+                       for i in range(6)]}, top=10)
     gated_event = analyze({"tasks": [
-        {"name": "Draft on event", "bucket": "draft", "band": "mid", "weight": 3, "trigger": "event"},
+        {"name": "Draft on event", "bucket": "draft", "access": "ok", "owner": "Ana", "band": "mid", "weight": 3, "trigger": "event"},
         {"name": "Call", "bucket": "human", "band": "flat", "weight": 1, "owner": "Ana"}]})
     unconfirmed = analyze({"tasks": [
         {"name": "Needs a connector", "bucket": "agent", "band": "high", "weight": 2, "access": "unconfirmed"},
         {"name": "Call", "bucket": "human", "band": "flat", "weight": 1, "owner": "Ana"}]})
     checks = [
-        ("blended matches method.md (~2.5x)", abs(a["blended"] - 2.52) < 0.02),
+        ("blended matches method.md (~2.3x)", abs(a["blended"] - 2.25) < 0.02),
         ("range straddles the point estimate", a["range"][0] < a["blended"] < a["range"][1]),
         ("both extremes identified as swing drivers",
          {d["name"] for d in a["drivers"][:2]} ==
@@ -678,27 +747,45 @@ def selftest():
         ("session mode names the tail task", "Bespoke exceptions" in ses),
         ("session mode names the blocked task", "Sync two systems" in ses),
         ("session mode handles a missing beat honestly", "No high-volume approval gates" in ses),
-        # Three readings
-        ("no tail -> blind equals planned, no subtracted number",
-         abs(a["scenarios"]["blind"] - a["scenarios"]["planned"]) < 1e-9 and a["scenarios"]["subtracted"] is None),
-        ("human-only tail work stays at 1x in the plan (1.9x, not 1.7x)",
-         abs(r["scenarios"]["planned"] - 1.94) < 0.02 and abs(r["scenarios"]["blind"] - 1.66) < 0.02),
+        # Readings
+        ("no tail -> no subtracted number", a["scenarios"]["subtracted"] is None),
+        ("the headline counts only the shortlist",
+         abs(a["scenarios"]["full"] - 2.52) < 0.02 and a["scenarios"]["planned"] < a["scenarios"]["full"]),
+        ("a longer shortlist raises the headline",
+         abs(analyze(EXAMPLE, top=4)["blended"] - 2.52) < 0.02),
+        ("blocked work isn't counted as built",
+         r["scenarios"]["planned"] < r["scenarios"]["full"]),
+        ("a high-band draft is capped by its review",
+         abs(analyze({"tasks": [{"name": "x", "bucket": "draft", "band": "high"}]})["blended"] - 2.5) < 1e-9),
+        ("one-task plan still gives a range",
+         analyze({"tasks": [{"name": "x", "bucket": "agent", "band": "mid"}]})["range"] == [2.0, 3.0]),
+        ("the plan keeps human, tail and blocked work at 1x",
+         abs(r["scenarios"]["planned"] - 1.22) < 0.02 and abs(r["scenarios"]["blind"] - 1.66) < 0.02),
         ("subtracting the tail lifts the plan", r["scenarios"]["subtracted"] > r["scenarios"]["planned"]),
         ("headline range is on the planned reading", abs(r["blended"] - r["scenarios"]["planned"]) < 1e-9),
-        ("report prints all three readings", "Read it three ways" in rep and "≈ 1.7×" in rep and "≈ 1.9×" in rep),
+        ("report prints the other readings", "Compare: " in rep and "≈ 1.7×" in rep and "≈ 1.2×" in rep),
         # Feasibility and access
         ("an approval gate is friction, not a blocker", bool(gated_event["build_now"]) and not gated_event["build_later"]),
         ("unconfirmed access can't score high feasibility",
          unconfirmed["build_now"][0]["feasibility"] != "high" and
          any("assumes access nobody has confirmed" in w for w in unconfirmed["warnings"])),
         ("'confirmed' is accepted as a synonym for 'ok'",
-         analyze({"tasks": [{"name": "x", "access": "confirmed"}]})["rows"][0]["access"] == "ok"),
+         analyze({"tasks": [{"name": "x", "bucket": "agent", "band": "mid", "access": "confirmed"}]})["rows"][0]["access"] == "ok"),
+        ("unstated access counts as unconfirmed, not ok",
+         analyze({"tasks": [{"name": "x", "bucket": "agent", "band": "mid"}]})["rows"][0]["access"] == "unconfirmed"),
+        ("a draft with no approver is flagged",
+         any("no named approver" in w for w in
+             analyze({"tasks": [{"name": "x", "bucket": "draft", "band": "mid"}]})["warnings"])),
+        ("hours appear when given", "of 40 hours a week" in render(a) and "h/wk" in render(a)),
+        ("no hours when not given", "hours a week" not in rep and "h/wk" not in rep),
         # Input hygiene
-        ("a typo in access is rejected, not guessed", _raises({"tasks": [{"name": "x", "access": "block"}]})),
-        ("a typo in volume is rejected", _raises({"tasks": [{"name": "x", "volume": "hi"}]})),
+        ("a missing bucket or band is rejected, not guessed",
+         "no bucket" in _problem(bucket=None) and "no band" in _problem(band=None)),
+        ("a typo in access is rejected, not guessed", "unknown access" in _problem(access="block")),
+        ("a typo in volume is rejected", "unknown volume" in _problem(volume="hi")),
         ("all-zero weights are a clear error, not a crash",
-         _raises({"tasks": [{"name": "a", "weight": 0}, {"name": "b", "weight": 0}]})),
-        ("negative weights are rejected", _raises({"tasks": [{"name": "a", "weight": -1}]})),
+         "All weights are zero" in _problem(weight=0)),
+        ("negative weights are rejected", "negative" in _problem(weight=-1)),
         # Legal fixture
         ("legal: confidentiality wall parks the conflict search",
          any(x["name"].startswith("Search client") for x in lg["build_later"])),
@@ -729,7 +816,7 @@ def main():
     an = sub.add_parser("analyze", help="analyse a task file and emit the report")
     an.add_argument("path")
     an.add_argument("--json", action="store_true", help="emit raw analysis instead of markdown")
-    an.add_argument("--top", type=int, default=3, help="how many candidates to shortlist (default 3)")
+    an.add_argument("--top", type=int, choices=range(1, 11), metavar="N", default=3, help="how many candidates to shortlist (default 3)")
     an.add_argument("--session", action="store_true",
                     help="also emit a facilitator's running order for an enablement session")
     ex = sub.add_parser("example", help="print an example task file")
@@ -744,7 +831,7 @@ def main():
         return selftest()
 
     try:
-        a = analyze(json.loads(Path(args.path).read_text(encoding="utf-8")))
+        a = analyze(json.loads(Path(args.path).read_text(encoding="utf-8")), top=args.top)
     except (ValueError, KeyError, json.JSONDecodeError) as e:
         print(f"Input problem: {e}", file=sys.stderr)
         return 2
